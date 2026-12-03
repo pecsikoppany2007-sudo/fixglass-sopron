@@ -29,9 +29,12 @@ def rep(m):
     return pic(p[0], p[1], p[2], p[3])
 munkak = json.loads((R / 'forras' / 'munkak.json').read_text())
 sin = ''.join(f'<li><button type="button" data-dia="{i}" aria-label="{html.escape(w["cim"][0])}">{pic("utana-"+w["n"], "80px", "", "lazy")}</button></li>' for i, w in enumerate(munkak))
-diak = ''.join(f'<div class="dia__kep{" is-on" if i == 0 else ""}" data-i="{i}"><div class="dia__e">{pic("elotte-"+w["n"], "(max-width: 900px) 92vw, 46vw", w["cim"][0] + ", előtte", "lazy")}</div><div class="dia__u">{pic("utana-"+w["n"], "(max-width: 900px) 92vw, 46vw", w["cim"][0] + ", utána", "lazy")}</div></div>' for i, w in enumerate(munkak))
+diak = ''.join(f'<div class="dia__kep{" is-on" if i == 0 else ""}" data-i="{i}"><div class="dia__e">{pic("elotte-"+w["n"], "(max-width: 900px) 100vw, 64vw", w["cim"][0] + ", előtte", "lazy")}</div><div class="dia__u">{pic("utana-"+w["n"], "(max-width: 900px) 92vw, 58vw", w["cim"][0] + ", utána", "lazy")}</div></div>' for i, w in enumerate(munkak))
 out = src.replace('{{FEJ}}', fej).replace('{{SZO}}', szo).replace('{{SIN}}', sin).replace('{{DIAK}}', diak)
 out = re.sub(r'\{\{PIC ([^}]+)\}\}', rep, out)
+# telefonon álló kivágás a nyitóképből (muhely-allo-*, a muhely.jpg x 200–1900 sávja), hogy 3x kijelzőn se nagyítson a böngésző
+allo = lambda ext: ', '.join(f'img/muhely-allo-{w}.{ext} {w}w' for w in (640, 1280, 1700))
+out = out.replace('<div class="hero__kep"><picture>', '<div class="hero__kep"><picture>' + f'<source media="(orientation: portrait)" type="image/avif" srcset="{allo("avif")}" sizes="80vh"><source media="(orientation: portrait)" type="image/webp" srcset="{allo("webp")}" sizes="80vh">', 1)
 keszito = re.search(r'<!-- keszito -->.*?<!-- /keszito -->', cur, re.S)
 if keszito: out = re.sub(r'<!-- keszito -->.*?<!-- /keszito -->', lambda m: keszito.group(0), out, flags=re.S)
 (S / 'index.html').write_text(out)
@@ -40,7 +43,7 @@ print('ok', len(out))
 
 # --- egy csomag: a hat szkript tömörítve egy fájlba (Lighthouse: kevesebb kérés, kisebb JS) ---
 import subprocess, hashlib
-JS = ['oldal.js', 'szovegek.js', 'munkak.js', 'kit.js', 'uveg.js', 'main.js', 'reszletek.js']
+JS = ['oldal.js', 'szovegek.js', 'munkak.js', 'kit.js', 'main.js', 'reszletek.js']
 subprocess.run(['npx', 'terser', *[str(S / 'js' / f) for f in JS], '-c', '-m', '-o', str(S / 'js' / 'app.js')], check=True, cwd=str(S.parent))
 ver = hashlib.md5((S / 'js' / 'app.js').read_bytes()).hexdigest()[:8]
 html = (S / 'index.html').read_text()

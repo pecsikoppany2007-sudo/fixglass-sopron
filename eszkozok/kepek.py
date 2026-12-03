@@ -15,7 +15,7 @@ from PIL import Image, ImageOps, features
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'forras' / 'kepek'
 OUT = ROOT / 'site' / 'img'
-WIDTHS = (640, 1280, 1920)
+WIDTHS = (640, 1280, 1920, 2560, 3200)
 AVIF = features.check('avif')
 ALL = '--mind' in sys.argv
 

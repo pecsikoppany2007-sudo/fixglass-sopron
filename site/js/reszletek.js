@@ -141,7 +141,7 @@
       }
       fen *= 0.9;
       rajz();
-      if (now - szamolt > 260 && !kesz) { szamolt = now; szamol(); }
+      if (now - szamolt > 400 && !kesz) { szamolt = now; szamol(); }
       if (fen > 0.02 || vegAnim || demo) { fut = true; requestAnimationFrame(keret); }
       else if (!kesz) szamol();
     }
@@ -183,7 +183,11 @@
     });
     addEventListener('pointerup', function () { nyom = false; box.classList.remove('is-nyom'); });
     box.addEventListener('pointercancel', function () { nyom = false; lx = null; });
+    var ucx = -1, ucy = -1;
     box.addEventListener('pointermove', function (e) {
+      /* görgetés után a böngésző álló egérrel is küld mozgást: az nem polírozás */
+      if (e.clientX === ucx && e.clientY === ucy) { lx = null; return; }
+      ucx = e.clientX; ucy = e.clientY;
       var p = hely(e);
       if (pad) pad.style.transform = 'translate3d(' + p[0] + 'px,' + p[1] + 'px,0)';
       if (e.pointerType === 'mouse' || nyom) huz(p[0], p[1], nyom ? 1.6 : 1);
@@ -210,9 +214,21 @@
     io.observe(box);
   }
 
-  /* ---------- műhelygaléria (ESR): a következő kép kicsiben a kurzornál, kattintásra kinyílik ---------- */
+  /* ---------- műhelygaléria: egy vásznon (canvas 2D) rajzolva, nem DOM-képekkel, így nincs újrafestés és akadás.
+     A következő kép négyzetes kivágásban követi a kurzort; kattintásra a négyzet kinyílik teljes képpé,
+     közben a kivágás folyamatosan bővül (nem nagyítás). Easing: cubic-bezier(.4,.4,0,1), 1 s. ---------- */
   var gal = K.$('[data-galeria]');
   if (gal) galeria(gal);
+  function bezier(x1, y1, x2, y2) {
+    function a(p1, p2) { return 1 - 3 * p2 + 3 * p1; } function b(p1, p2) { return 3 * p2 - 6 * p1; } function c(p1) { return 3 * p1; }
+    function f(t, p1, p2) { return ((a(p1, p2) * t + b(p1, p2)) * t + c(p1)) * t; }
+    function d(t, p1, p2) { return 3 * a(p1, p2) * t * t + 2 * b(p1, p2) * t + c(p1); }
+    return function (x) {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      var t = x; for (var i = 0; i < 8; i++) { var e = f(t, x1, x2) - x, s = d(t, x1, x2); if (Math.abs(e) < 1e-5 || !s) break; t -= e / s; }
+      return f(t, y1, y2);
+    };
+  }
   function galeria(g) {
     var CAP = [
       ['Piros Audi TT a műhelyben', 'Roter Audi TT in der Werkstatt', 'Red Audi TT in the workshop'],
@@ -224,65 +240,156 @@
       ['Motormodellek a műhely ablakában', 'Motorradmodelle im Werkstattfenster', 'Motorbike models in the workshop window'],
       ['Koch Chemie szerek a polcon', 'Koch-Chemie-Mittel im Regal', 'Koch Chemie products on the shelf']
     ];
-    var ker = g.querySelector('.galeria__kepek'), F = K.$$('.galeria__kep', g), n = F.length, i = 0, nyit = false;
+    /* a kép fókuszpontja a kivágáshoz (az autóknál kicsit lejjebb) */
+    var FOK = [[.5, .62], [.5, .62], [.5, .62], [.6, .45], [.42, .5], [.5, .5], [.42, .6], [.5, .5]];
+    var EASE = bezier(.4, .4, 0, 1);
+    var ker = g.querySelector('.galeria__kepek'), F = K.$$('.galeria__kep', g), IM = F.map(function (f) { return f.querySelector('img'); }), n = F.length;
     var szam = g.querySelector('[data-gal-n]'), fel = g.querySelector('[data-gal-felirat]'), felP = fel.parentNode;
-    var W = 0, H = 0, MW = 0, MH = 0, x = 0, y = 0, cx = 0, cy = 0, benn = false, fut = false, nagy = 0, celNagy = 1;
-    function kov() { return F[(i + 1) % n]; }
-    function meret() { W = ker.clientWidth; H = ker.clientHeight; MW = Math.round(Math.max(130, Math.min(230, W * 0.16))); MH = MW * H / W; }
-    function pihen() { return [W - MW - 14, H - MH - 14]; }
-    function rak() {
-      var f = kov(), im = f.querySelector('img'), mw = MW * nagy, mh = MH * nagy;
-      var X = Math.min(Math.max(x, 8), W - MW - 8), Y = Math.min(Math.max(y, 8), H - MH - 8);
-      X += (MW - mw) / 2; Y += (MH - mh) / 2;
-      f.style.setProperty('--t', Y.toFixed(1) + 'px'); f.style.setProperty('--l', X.toFixed(1) + 'px');
-      f.style.setProperty('--r', (W - X - mw).toFixed(1) + 'px'); f.style.setProperty('--b', (H - Y - mh).toFixed(1) + 'px');
-      if (im) im.style.transform = 'translate3d(' + X.toFixed(1) + 'px,' + Y.toFixed(1) + 'px,0) scale(' + (mw / W).toFixed(4) + ')';
+    var cv = document.createElement('canvas'), c = cv.getContext('2d');
+    if (!c) return;
+    cv.className = 'galeria__vaszon'; cv.setAttribute('aria-hidden', 'true'); ker.appendChild(cv);
+    var kesz = {}, BM = {}, W = 0, H = 0, dpr = 1, TB = 214, fut = false;
+    var S = { bg: 0, kov: 1, tr: [], pos: null, nyers: null, benn: false, sc: 1, scT: null, hov: 1 };
+
+    function rajzKep(idx, x, y, w, h) {
+      var im = BM[idx]; if (!kesz[idx] || !im || w < 1 || h < 1) return;
+      var iw = im.naturalWidth, ih = im.naturalHeight, ra = iw / ih, rb = w / h, sx, sy, sw, sh, fk = FOK[idx] || [.5, .5];
+      if (ra > rb) { sh = ih; sw = ih * rb; sy = 0; sx = Math.max(0, Math.min(iw - sw, fk[0] * iw - sw / 2)); }
+      else { sw = iw; sh = iw / rb; sx = 0; sy = Math.max(0, Math.min(ih - sh, fk[1] * ih - sh / 2)); }
+      c.drawImage(im, sx, sy, sw, sh, x * dpr, y * dpr, w * dpr, h * dpr);
     }
-    function lep() {
-      fut = false; if (nyit) return;
-      var c = benn ? [cx, cy] : pihen();
-      x += (c[0] - x) * 0.18; y += (c[1] - y) * 0.18; nagy += (celNagy - nagy) * 0.16;
-      rak();
-      if (Math.abs(c[0] - x) + Math.abs(c[1] - y) > 0.3 || Math.abs(celNagy - nagy) > 0.003) { fut = true; requestAnimationFrame(lep); }
+    function pihen() { return { x: W - TB - 16, y: H - TB - 16 }; }
+    function rajz() {
+      c.fillStyle = '#d9dcdb'; c.fillRect(0, 0, cv.width, cv.height);
+      rajzKep(S.bg, 0, 0, W, H);
+      S.tr.forEach(function (t) { rajzKep(t.idx, t.r.x, t.r.y, t.r.w, t.r.h); });
+      if (S.pos && !erint) {
+        var m = TB * S.sc * S.hov;
+        if (m > 1) rajzKep(S.kov, S.pos.x + TB / 2 - m / 2, S.pos.y + TB / 2 - m / 2, m, m);
+      }
+    }
+    function lep(now) {
+      fut = false;
+      var mozog = false;
+      /* a négyzet negyedútnyit lép a kurzor felé minden kockán (ESR: 0,25), pihenéskor a jobb alsó sarokba áll */
+      var cel = S.benn && S.nyers ? S.nyers : pihen();
+      if (!S.pos) S.pos = { x: cel.x, y: cel.y };
+      S.pos.x += (cel.x - S.pos.x) * .25; S.pos.y += (cel.y - S.pos.y) * .25;
+      if (Math.abs(cel.x - S.pos.x) + Math.abs(cel.y - S.pos.y) > .3) mozog = true;
+      var bent = S.pos.x >= 0 && S.pos.y >= 0 && S.pos.x + TB <= W && S.pos.y + TB <= H ? 1 : 0;
+      S.hov += (bent - S.hov) * .2; if (Math.abs(bent - S.hov) > .002) mozog = true;
+      if (S.scT) {
+        var q = (now - S.scT.t0) / S.scT.d; if (q < 0) q = 0;
+        S.sc = q >= 1 ? 1 : EASE(q); if (q < 1) mozog = true; else S.scT = null;
+      }
+      for (var k = S.tr.length - 1; k >= 0; k--) {
+        var t = S.tr[k], p = Math.max(0, Math.min(1, (now - t.t0) / t.d)), e = EASE(p);
+        t.r = { x: t.a.x * (1 - e), y: t.a.y * (1 - e), w: t.a.w + (W - t.a.w) * e, h: t.a.h + (H - t.a.h) * e };
+        if (p >= 1) { S.bg = t.idx; S.tr.splice(k, 1); } else mozog = true;
+      }
+      rajz();
+      if (mozog) megy();
     }
     function megy() { if (!fut) { fut = true; requestAnimationFrame(lep); } }
-    function felirat(anim) {
-      szam.textContent = String(i + 1).padStart(2, '0');
-      fel.textContent = K.L(CAP[i] || '');
+    function meret() {
+      var b = ker.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = b.width; H = b.height; TB = W < 600 ? 88 : Math.round(Math.max(120, Math.min(214, W * .15)));
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      if (!S.benn) S.pos = null;
+      megy();
+    }
+    function felirat(anim, idx) {
+      szam.textContent = String(idx + 1).padStart(2, '0');
+      fel.textContent = K.L(CAP[idx] || '');
       if (anim && !nyugi) { felP.classList.add('is-cser'); void felP.offsetWidth; felP.classList.remove('is-cser'); }
     }
-    function elokeszit() { var f = kov(); f.classList.add('is-kov'); nagy = nyugi ? 1 : 0.4; rak(); megy(); }
-    function lapoz() {
-      if (nyit) return; nyit = true;
-      var f = kov(), im = f.querySelector('img'), regi = F[i];
-      function vege() {
-        regi.classList.remove('is-on'); f.classList.add('is-on'); f.classList.remove('is-kov', 'is-nyil');
-        ['--t', '--l', '--r', '--b'].forEach(function (p) { f.style.removeProperty(p); }); if (im) im.style.transform = '';
-        i = (i + 1) % n; nyit = false; felirat(true);
-        var p = pihen(); if (!benn) { x = p[0]; y = p[1]; }
-        elokeszit();
-      }
-      if (nyugi) { vege(); return; }
-      f.classList.add('is-nyil');
-      ['--t', '--l', '--r', '--b'].forEach(function (p) { f.style.setProperty(p, '0px'); });
-      if (im) im.style.transform = 'translate3d(0,0,0) scale(1)';
-      setTimeout(vege, 1150);
+    var aktiv = 0;
+    /* érintőképernyőn nincs kurzort követő kis kép: a következő kép onnan nyílik ki, ahová koppintottál (gombbal középről) */
+    var erint = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function lapoz(e) {
+      var idx = S.kov; if (!kesz[idx]) return;
+      var m = TB * S.sc * S.hov, p = S.pos || pihen();
+      var a = { x: p.x + TB / 2 - m / 2, y: p.y + TB / 2 - m / 2, w: m, h: m };
+      if (erint) { var bb = ker.getBoundingClientRect(), tx = e && e.clientX ? e.clientX - bb.left : W / 2, ty = e && e.clientY ? e.clientY - bb.top : H / 2; m = TB; a = { x: Math.max(0, Math.min(W - m, tx - m / 2)), y: Math.max(0, Math.min(H - m, ty - m / 2)), w: m, h: m }; }
+      if (nyugi) S.bg = idx;
+      else S.tr.push({ idx: idx, a: a, r: a, t0: performance.now(), d: 1000 });
+      aktiv = idx; S.kov = (idx + 1) % n; felirat(true, aktiv);
+      S.sc = 0; S.scT = nyugi ? null : { t0: performance.now() + 200, d: 800 }; if (nyugi) S.sc = 1;
+      megy();
     }
-    meret(); var p0 = pihen(); x = p0[0]; y = p0[1];
-    felirat(false);
-    var io = new IntersectionObserver(function (en) {
-      if (en[0].isIntersecting) { io.disconnect(); F.forEach(function (f) { var im = f.querySelector('img'); if (im) im.loading = 'eager'; }); meret(); var p = pihen(); x = p[0]; y = p[1]; elokeszit(); }
-    }, { rootMargin: '600px 0px' });
+    function tolt() {
+      g.classList.add('is-vaszon');
+      IM.forEach(function (im, idx) {
+        im.loading = 'eager';
+        /* külön Image a kiválasztott fájlból: a srcset-es img naturalWidth-je sűrűséggel osztott érték, a drawImage viszont valódi pixelben vág (ettől látszott csak a kép sarka) */
+        var ok = function () { var bm = new Image(); bm.src = im.currentSrc || im.src; (bm.decode ? bm.decode() : new Promise(function (r) { bm.onload = r; })).catch(function () {}).then(function () { if (bm.naturalWidth) { BM[idx] = bm; kesz[idx] = true; megy(); } }); };
+        if (im.complete && im.naturalWidth) ok(); else im.addEventListener('load', ok, { once: true });
+      });
+      meret();
+    }
+    felirat(false, 0);
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); tolt(); } }, { rootMargin: '800px 0px' });
     io.observe(g);
-    ker.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { benn = true; kcEltol(16, 16); } });
-    ker.addEventListener('pointerleave', function () { benn = false; megy(); });
+    ker.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { S.benn = true; kcEltol(0, -30); } });
+    ker.addEventListener('pointerleave', function () { S.benn = false; megy(); });
     ker.addEventListener('pointermove', function (e) {
       if (e.pointerType !== 'mouse') return;
-      var b = ker.getBoundingClientRect(); cx = e.clientX - b.left + 16; cy = e.clientY - b.top + 42; benn = true; megy();
+      var b = ker.getBoundingClientRect(); S.nyers = { x: e.clientX - b.left, y: e.clientY - b.top }; S.benn = true; megy();
     });
     ker.addEventListener('click', lapoz);
+    var tov = g.querySelector('[data-gal-tovabb]'); if (tov) tov.addEventListener('click', function () { lapoz(); });
     g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); lapoz(); } });
-    K.onResize(function () { meret(); if (!benn) { var p = pihen(); x = p[0]; y = p[1]; } rak(); });
-    K.onLang(function () { felirat(false); });
+    K.onResize(meret);
+    K.onLang(function () { felirat(false, aktiv); });
   }
+})();
+
+/* Üveg sarokcímkék: a Hívás és Menü címke háttere valódi üvegként töri meg, ami alatta van.
+   Chromiumban SVG elmozdítási térkép a backdrop-filterben (a széleken befelé hajlik a kép, mint egy üveglap pereme);
+   máshol (Safari, Firefox) sima matt üveg a CSS-ből. Saját megoldás, a liquid-glass-js (MIT) ötlete alapján, kód nem átvéve. */
+(function () {
+  var cs = document.querySelectorAll('.tag__t');
+  var chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(function (b) { return /Chromium/.test(b.brand); }));
+  if (!cs.length || !chromium || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  function terkep(w, h) {
+    var dpr = 1, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
+    var g = c.getContext('2d'), d = g.createImageData(c.width, c.height), p = d.data, b = Math.min(9, h * .34);
+    for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+      var px = (x + .5) / dpr, py = (y + .5) / dpr, l = px, r = w - px, t = py, bo = h - py;
+      var dx = l < r ? Math.max(0, 1 - l / b) : -Math.max(0, 1 - r / b);
+      var dy = t < bo ? Math.max(0, 1 - t / b) : -Math.max(0, 1 - bo / b);
+      dx = Math.sign(dx) * dx * dx; dy = Math.sign(dy) * dy * dy;
+      var i = (y * c.width + x) * 4; p[i] = 128 + dx * 127; p[i + 1] = 128 + dy * 127; p[i + 2] = 128; p[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0); return c.toDataURL();
+  }
+  cs.forEach(function (el, n) {
+    var id = 'uvegc' + n, f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '100%'); f.setAttribute('height', '100%');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G" result="t"/><feGaussianBlur in="t" stdDeviation="1.2" result="b"/><feColorMatrix in="b" type="saturate" values="1.5"/>';
+    svg.appendChild(f);
+    var im = f.firstChild, ww = 0, hh = 0;
+    function frissit() {
+      var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+      if (!w || !h || (w === ww && h === hh)) return; ww = w; hh = h;
+      im.setAttribute('href', terkep(w, h)); im.setAttribute('width', w); im.setAttribute('height', h);
+      el.style.setProperty('--uveg', 'url(#' + id + ')');
+    }
+    frissit();
+    if (window.ResizeObserver) new ResizeObserver(frissit).observe(el);
+  });
+  document.documentElement.classList.add('uveg-tores');
+})();
+
+/* Előtte–utána: a bélyegképoszlop pont olyan magas, mint a nagy kép (gépen), ne lógjon alá. */
+(function () {
+  var k = document.querySelector('.dia__keret'), s = document.querySelector('.sin');
+  if (!k || !s || !window.ResizeObserver) return;
+  new ResizeObserver(function () { s.style.setProperty('--keret-h', k.offsetHeight + 'px'); }).observe(k);
 })();

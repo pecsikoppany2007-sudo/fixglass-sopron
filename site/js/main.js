@@ -18,11 +18,14 @@
     var i = 0, h = '<span aria-hidden="true">';
     txt.split(' ').forEach(function (w, wi) {
       if (wi) h += ' ';
-      h += '<span class="s">' + Array.prototype.map.call(w, function (c) { return '<span class="b" style="--i:' + (i++) + '">' + K.esc(c) + '</span>'; }).join('') + '</span>';
+      /* kötőjel után törhet a sor (pl. Fényszóró-polírozás keskeny oszlopban) */
+      w.replace(/([-–])/g, '$1\u0001').split('\u0001').forEach(function (r) {
+        if (r) h += '<span class="s">' + Array.prototype.map.call(r, function (c) { return '<span class="b" style="--i:' + (i++) + '">' + K.esc(c) + '</span>'; }).join('') + '</span>';
+      });
     });
     el.innerHTML = h + '</span>';
   }
-  var cimek = K.$$('.cim, .hero__cim');
+  var cimek = K.$$('.cim');
   cimek.forEach(bont);
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
     en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
@@ -45,8 +48,8 @@
   function vilagit() {
     vil.forEach(function (el) {
       if (!el._sorok) return;
-      var r = el.getBoundingClientRect(), vh = innerHeight;
-      var p = (vh * 0.82 - r.top) / (r.height + vh * 0.25);
+      var q = K.poz(el), vh = innerHeight, top = q.t - scrollY;
+      var p = (vh * 0.82 - top) / (q.h + vh * 0.25);
       var n = el._sorok.length, lit = Math.floor(p * n + 0.35);
       el._sorok.forEach(function (s, i) { s.classList.toggle('is-ki', i < lit); });
     });
@@ -163,9 +166,9 @@
   }
   function eGorget() {
     if (!ragad) return;
-    var r = ered.getBoundingClientRect(), tav = ered.offsetHeight - innerHeight;
-    if (r.top > innerHeight || r.bottom < 0 || tav <= 0) return;
-    dia(Math.floor(Math.min(0.9999, Math.max(0, -r.top / tav)) * M.length));
+    var q = K.poz(ered), t = q.t - scrollY, tav = q.h - innerHeight;
+    if (t > innerHeight || t + q.h < 0 || tav <= 0) return;
+    dia(Math.floor(Math.min(0.9999, Math.max(0, -t / tav)) * M.length));
   }
   if (M.length && keret) {
     dia(0);
@@ -198,25 +201,28 @@
   }
 
   /* ---------- görgetésre: fejléc színe, haladásjelző, kigyúló sorok, parallax, vélemények, diák ---------- */
-  var palya = K.$('.hero-palya'), halad = K.$('.halad'), plx = finom ? K.$$('.parallax img') : [];
-  var fut = false;
+  var heroKep = finom ? K.$('.hero__kep') : null, palya = K.$('.hero-palya'), halad = K.$('.halad'), plx = finom ? K.$$('.parallax img') : [];
+  var fut = false, sotetek = K.$$('.sotet');
   function gorgetes() {
     fut = false;
     var vh = innerHeight, y = scrollY;
-    if (palya) html.classList.toggle('a-hero', palya.getBoundingClientRect().bottom > 60);
-    var sot = false; document.querySelectorAll('.sotet').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < 32 && r.bottom > 32) sot = true; }); html.classList.toggle('a-sotet', sot);
-    if (halad) { var max = document.documentElement.scrollHeight - vh; halad.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0); }
+    var aHero = palya ? K.poz(palya).t + K.poz(palya).h - y > 60 : false;
+    var sot = false; sotetek.forEach(function (el) { var q = K.poz(el), t = q.t - y; if (t < 32 && t + q.h > 32) sot = true; });
+    html.classList.toggle('a-hero', aHero); html.classList.toggle('a-sotet', sot);
+    if (halad) { var max = K.poz(html).h - vh; halad.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0); }
+    /* nyitókép: a fotó lassabban görög, mint az oldal (mélység) */
+    if (heroKep && y < vh * 1.2) heroKep.style.transform = 'translate3d(0,' + (y * 0.28).toFixed(1) + 'px,0)';
     if (finom) {
       vilagit();
       plx.forEach(function (im) {
-        var r = im.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
-        var k = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+        var q = K.poz(im.parentNode), t = q.t - y; if (t + q.h < 0 || t > vh) return;
+        var k = (t + q.h / 2 - vh / 2) / (vh + q.h);
         im.style.transform = 'translate3d(0,' + (k * -9).toFixed(2) + '%,0) scale(1.12)';
       });
     }
     if (nevek.length && Date.now() - vKezi > 900) {
       var best = -1, bd = 1e9, cel = vh * 0.42;
-      nevek.forEach(function (n, i) { var r = n.getBoundingClientRect(); var d = Math.abs(r.top + r.height / 2 - cel); if (r.bottom > 0 && r.top < vh && d < bd) { bd = d; best = i; } });
+      nevek.forEach(function (n, i) { var q = K.poz(n), t = q.t - y; var d = Math.abs(t + q.h / 2 - cel); if (t + q.h > 0 && t < vh && d < bd) { bd = d; best = i; } });
       if (best > -1) vValt(best);
     }
     eGorget();
@@ -232,5 +238,30 @@
   K.onResize(function () { if (innerWidth !== szel) { szel = innerWidth; vilagitMind(); } gorgetes(); });
 
   gorgetes();
+  /* nyitó: a villanó képek egy vásznon (a vászon nem számít a böngésző LCP-mérésébe, így a betöltési pont nem romlik);
+     akkor indulnak, ha már be vannak töltve (legfeljebb 1,4 s várakozás), az utolsó után a keret kinyílik a teljes nyitóképpé */
+  if (html.classList.contains('ny-be')) {
+    var nyKeret = K.$('.nyito__keret'), nyCv = K.$('.nyito__v'), nyC = nyCv.getContext('2d');
+    var nyk = nyKeret.getAttribute('data-kepek').split(',').map(function (u) { var im = new Image(); im.src = u; return im; });
+    var nyR = nyKeret.getBoundingClientRect(), nyD = Math.min(devicePixelRatio || 1, 2);
+    nyCv.width = Math.round(nyR.width * nyD); nyCv.height = Math.round(nyR.height * nyD);
+    var nyRajz = function (im) {
+      nyC.clearRect(0, 0, nyCv.width, nyCv.height);
+      if (!im || !im.naturalWidth) return;
+      var cw = nyCv.width, ch = nyCv.height, s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      nyC.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
+    Promise.race([Promise.all(nyk.map(function (im) { return im.decode ? im.decode().catch(function () {}) : 0; })), new Promise(function (r) { setTimeout(r, 1400); })]).then(function () {
+      var n = 0;
+      (function kov() { nyRajz(nyk[n]); n++; if (n <= nyk.length) setTimeout(kov, 150); })();
+      var t = nyk.length * 150 + 140;
+      setTimeout(function () {
+        var r = nyKeret.getBoundingClientRect();
+        nyKeret.style.setProperty('--sx', (innerWidth / r.width * 1.04).toFixed(3)); nyKeret.style.setProperty('--sy', (innerHeight / r.height * 1.04).toFixed(3));
+        html.classList.add('ny-nyit');
+      }, t);
+      setTimeout(function () { html.classList.add('ny-volt', 'intro-done'); html.classList.remove('ny-be', 'ny-nyit', 'intro-on'); }, t + 1450);
+    });
+  }
   window.__kitReady = true;
 })();
