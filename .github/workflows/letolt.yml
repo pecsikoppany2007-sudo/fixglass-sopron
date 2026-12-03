@@ -1,0 +1,16 @@
+name: letolt
+on:
+  push:
+    paths: ['forras/par/fetch.txt']
+permissions:
+  contents: write
+jobs:
+  letolt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p forras/par/kesz
+          while read -r nev url; do [ -n "$nev" ] && [ ! -f "forras/par/kesz/$nev" ] && curl -sSL --retry 3 -o "forras/par/kesz/$nev" "$url"; done < forras/par/fetch.txt
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add forras/par/kesz && git commit -m "képek letöltve [skip netlify]" && git push || echo semmi
