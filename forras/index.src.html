@@ -6,10 +6,10 @@
 <title>Szélvédőjavítás Sopronban · Fix Glass, Vitnyédi utca 39/A</title>
 <meta name="description" content="Kőfelverődés- és repedésjavítás élettartam-garanciával, fényszóró-polírozás és autókozmetika Sopronban. Árlista, nyitvatartás, időpont nélkül is.">
 {{FEJ}}
-<script>document.documentElement.classList.add('js','a-hero')</script>
+<script>(function(h){h.classList.add('js','a-hero');try{if(!sessionStorage.getItem('fixglass-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('ny-be','intro-on');sessionStorage.setItem('fixglass-intro','1')}}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hubot-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=5">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body>
 <a class="skip" href="#tartalom" data-i18n="skip">Ugrás a tartalomra</a>
@@ -68,6 +68,7 @@
   <div class="hero-palya">
   <section class="hero" id="top">
     <div class="hero__kep">{{PIC muhely | 100vw | A Fix Glass műhelye Sopronban, a Vitnyédi utcában, előtte a céges kisbusz | hero}}</div>
+    <div class="nyito" aria-hidden="true"><div class="nyito__keret" data-kepek="img/laci-szelvedo-640.webp,img/auto-tt-640.webp,img/polirozo-640.webp,img/utana-51-640.webp,img/laci-javit-640.webp,img/auto-mustang-640.webp,img/keszlet-640.webp,img/laci-muhely-640.webp"><canvas class="nyito__v"></canvas></div></div>
     <div class="hero__also">
       <div class="hero__jel">
         <h1 class="hero__h1"><span class="hero__marka">Fix Glass</span> <span class="hero__mit" data-i18n="h1">Szélvédőjavítás Sopronban</span></h1>
@@ -254,16 +255,16 @@
     </div>
     <div class="galeria" data-galeria data-kurzor="kKov" tabindex="0" role="group" aria-roledescription="galéria" data-i18n-attr="aria-label:galL" aria-label="Képek a műhelyből. Kattints vagy nyomj Entert a következő képhez.">
       <div class="galeria__kepek">
-        <figure class="galeria__kep is-on" data-i="0">{{PIC auto-tt | (max-width: 900px) 100vw, 92vw | Piros Audi TT a Fix Glass műhelyében | lazy}}</figure>
-        <figure class="galeria__kep" data-i="1">{{PIC auto-civic | (max-width: 900px) 100vw, 92vw | Piros Honda Civic a Fix Glass műhelyében | lazy}}</figure>
-        <figure class="galeria__kep" data-i="2">{{PIC auto-mustang | (max-width: 900px) 100vw, 92vw | Fekete Ford Mustang a Fix Glass műhelyében | lazy}}</figure>
-        <figure class="galeria__kep" data-i="3">{{PIC laci-szelvedo | (max-width: 900px) 100vw, 92vw | Bán László gyantával javít egy kőfelverődést | lazy}}</figure>
-        <figure class="galeria__kep" data-i="4">{{PIC polirozo | (max-width: 900px) 100vw, 92vw | Polírpaszták a polcon: Heavy, Medium és Fine Cut | lazy}}</figure>
-        <figure class="galeria__kep" data-i="5">{{PIC keszlet | (max-width: 900px) 100vw, 92vw | Szélvédőjavító készlet a nyitott szerszámládában | lazy}}</figure>
-        <figure class="galeria__kep" data-i="6">{{PIC motorok | (max-width: 900px) 100vw, 92vw | Motormodellek a műhely ablakában | lazy}}</figure>
-        <figure class="galeria__kep" data-i="7">{{PIC szerek | (max-width: 900px) 100vw, 92vw | Koch Chemie tisztítószerek a műhely polcán | lazy}}</figure>
+        <figure class="galeria__kep is-on" data-i="0">{{PIC auto-tt | 100vw | Piros Audi TT a Fix Glass műhelyében | lazy}}</figure>
+        <figure class="galeria__kep" data-i="1">{{PIC auto-civic | 100vw | Piros Honda Civic a Fix Glass műhelyében | lazy}}</figure>
+        <figure class="galeria__kep" data-i="2">{{PIC auto-mustang | 100vw | Fekete Ford Mustang a Fix Glass műhelyében | lazy}}</figure>
+        <figure class="galeria__kep" data-i="3">{{PIC laci-szelvedo | 100vw | Bán László gyantával javít egy kőfelverődést | lazy}}</figure>
+        <figure class="galeria__kep" data-i="4">{{PIC polirozo | 100vw | Polírpaszták a polcon: Heavy, Medium és Fine Cut | lazy}}</figure>
+        <figure class="galeria__kep" data-i="5">{{PIC keszlet | 100vw | Szélvédőjavító készlet a nyitott szerszámládában | lazy}}</figure>
+        <figure class="galeria__kep" data-i="6">{{PIC motorok | 100vw | Motormodellek a műhely ablakában | lazy}}</figure>
+        <figure class="galeria__kep" data-i="7">{{PIC szerek | 100vw | Koch Chemie tisztítószerek a műhely polcán | lazy}}</figure>
       </div>
-      <div class="galeria__lab"><p class="szam"><span data-gal-n>01</span> / 08</p><p class="cimke galeria__felirat" aria-live="polite"><span data-gal-felirat></span></p></div>
+      <div class="galeria__lab"><p class="szam"><span data-gal-n>01</span> / 08</p><p class="cimke galeria__felirat" aria-live="polite"><span data-gal-felirat></span></p><button class="gomb galeria__tovabb" type="button" data-gal-tovabb data-i18n="kKov">Következő</button></div>
     </div>
   </section>
 
@@ -274,14 +275,14 @@
       <p class="velemenyek__ossz" data-i18n="vOssz">72 Google-értékelés, 5,0-s átlag (2026. december)</p>
     </div>
     <ul class="nevek">
-      <li class="is-on" data-v="0"><button type="button">Gábor Kovács</button></li>
-      <li data-v="1"><button type="button">Balázs Bagócsi</button></li>
-      <li data-v="2"><button type="button">Viktória Sipos</button></li>
-      <li data-v="3"><button type="button">Agnes Schneeberger</button></li>
-      <li data-v="4"><button type="button">Attila Némethcsóka</button></li>
-      <li data-v="5"><button type="button">Mónika Hoffman</button></li>
-      <li data-v="6"><button type="button">Schwind Anna Klaudia</button></li>
-      <li data-v="7"><button type="button">Gergő Tézsla</button></li>
+      <li class="is-on" data-v="0"><button type="button" data-i18n="vT0">Időpont nélkül, szombaton</button></li>
+      <li data-v="1"><button type="button" data-i18n="vT1">Szinte láthatatlan</button></li>
+      <li data-v="2"><button type="button" data-i18n="vT2">Ég és föld</button></li>
+      <li data-v="3"><button type="button" data-i18n="vT3">Garanciában, ingyen</button></li>
+      <li data-v="4"><button type="button" data-i18n="vT4">Húszforintosnyi sérülés</button></li>
+      <li data-v="5"><button type="button" data-i18n="vT5">Csillogó, tiszta, jó illatú</button></li>
+      <li data-v="6"><button type="button" data-i18n="vT6">A műhely kutyája</button></li>
+      <li data-v="7"><button type="button" data-i18n="vT7">Néha direkt megdobálom</button></li>
     </ul>
     <div class="idezetek" aria-live="polite">
       <blockquote class="idezet is-on" data-v="0"><p data-i18n="v0">„Odamentünk időpont nélkül szombaton, és azonnal megcsinált az úr három kavicsfelverődést. Ki sem kellett szállnunk az autóból!”</p><footer class="cimke">Gábor Kovács</footer></blockquote>

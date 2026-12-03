@@ -588,3 +588,34 @@ html.menu-nyitva .menu__nav a{opacity:1;transform:none;transition:opacity .8s va
 @keyframes jelBe{from{opacity:0;transform:translateY(8px)}}
 @media (max-width:600px){.hero__jel{font-size:.66rem}.hero__marka{font-size:1.1rem}}
 @media (prefers-reduced-motion:reduce){.js .hero__jel,.js .hero__kep picture,.js .hero::after{animation:none}.js .hero::after{display:none}}
+
+/* vélemények: a lényeg nagyban, a név kicsiben */
+.nevek button{font-size:clamp(2rem,4.4vw,4.6rem);letter-spacing:-.03em}
+@media (max-width:900px){.nevek button{font-size:clamp(1.7rem,7.4vw,2.6rem)}}
+
+/* nyitó (munkamenetenként egyszer): kis keretben villannak a műhely képei, az utolsó után a keret kinyílik a teljes nyitóképpé */
+.nyito{display:none}
+html.ny-be{overflow:hidden}
+html.ny-be .nyito{display:block;position:absolute;inset:0;z-index:6;pointer-events:none;--kw:min(24vw,250px);--kh:calc(var(--kw) * 1.25)}
+@media (max-width:700px){html.ny-be .nyito{--kw:46vw}}
+.nyito__keret{position:absolute;left:50%;top:50%;width:var(--kw);height:var(--kh);margin:calc(var(--kh) / -2) 0 0 calc(var(--kw) / -2);box-shadow:0 0 0 220vmax #0b0c0c;will-change:transform}
+.nyito__v{position:absolute;inset:0;width:100%;height:100%;display:block}
+html.ny-be .hero{--kw:min(24vw,250px);--kh:calc(var(--kw) * 1.25);background:#0b0c0c}
+@media (max-width:700px){html.ny-be .hero{--kw:46vw}}
+html.ny-be .hero__kep picture{animation:none;transform:scale(1.22)}
+html.ny-nyit .nyito__keret{transform:scale(var(--sx,6),var(--sy,4));transition:transform 1.3s cubic-bezier(.76,0,.24,1)}
+html.ny-be.ny-nyit .hero__kep picture{transform:none;transition:transform 1.6s cubic-bezier(.76,0,.24,1)}
+html.ny-be .hero::after,html.ny-volt .hero::after{display:none}
+html.ny-volt .hero__kep picture{animation:none}
+html.ny-be .hero__jel,html.ny-be .fejlec,html.ny-be .sarok{animation:none;opacity:0;visibility:hidden}
+html.ny-volt .hero__jel{animation-delay:.15s}
+html.ny-volt .fejlec,html.ny-volt .sarok{animation:jelBe .9s cubic-bezier(.19,1,.22,1) both}
+.galeria__tovabb{display:none;margin-left:auto}
+@media (hover:none),(pointer:coarse){.galeria__tovabb{display:inline-flex}}
+@media (max-width:700px){.hero__kep img{object-position:22% 46%}}
+.galeria__lab .szam{white-space:nowrap;flex:none}
+.galeria__felirat{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible}
+.galeria__tovabb{flex:none;align-self:center}
+@media (max-width:700px){.galeria__felirat{height:auto}}
+/* a homályos háttérkép világos oldalon párának látszott és drága volt: kivéve */
+.eredmenyek__hatter{display:none}

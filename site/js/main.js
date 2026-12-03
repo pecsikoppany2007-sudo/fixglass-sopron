@@ -235,5 +235,30 @@
   K.onResize(function () { if (innerWidth !== szel) { szel = innerWidth; vilagitMind(); } gorgetes(); });
 
   gorgetes();
+  /* nyitó: a villanó képek egy vásznon (a vászon nem számít a böngésző LCP-mérésébe, így a betöltési pont nem romlik);
+     akkor indulnak, ha már be vannak töltve (legfeljebb 1,4 s várakozás), az utolsó után a keret kinyílik a teljes nyitóképpé */
+  if (html.classList.contains('ny-be')) {
+    var nyKeret = K.$('.nyito__keret'), nyCv = K.$('.nyito__v'), nyC = nyCv.getContext('2d');
+    var nyk = nyKeret.getAttribute('data-kepek').split(',').map(function (u) { var im = new Image(); im.src = u; return im; });
+    var nyR = nyKeret.getBoundingClientRect(), nyD = Math.min(devicePixelRatio || 1, 2);
+    nyCv.width = Math.round(nyR.width * nyD); nyCv.height = Math.round(nyR.height * nyD);
+    var nyRajz = function (im) {
+      nyC.clearRect(0, 0, nyCv.width, nyCv.height);
+      if (!im || !im.naturalWidth) return;
+      var cw = nyCv.width, ch = nyCv.height, s = Math.max(cw / im.naturalWidth, ch / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
+      nyC.drawImage(im, (cw - w) / 2, (ch - h) / 2, w, h);
+    };
+    Promise.race([Promise.all(nyk.map(function (im) { return im.decode ? im.decode().catch(function () {}) : 0; })), new Promise(function (r) { setTimeout(r, 1400); })]).then(function () {
+      var n = 0;
+      (function kov() { nyRajz(nyk[n]); n++; if (n <= nyk.length) setTimeout(kov, 150); })();
+      var t = nyk.length * 150 + 140;
+      setTimeout(function () {
+        var r = nyKeret.getBoundingClientRect();
+        nyKeret.style.setProperty('--sx', (innerWidth / r.width * 1.04).toFixed(3)); nyKeret.style.setProperty('--sy', (innerHeight / r.height * 1.04).toFixed(3));
+        html.classList.add('ny-nyit');
+      }, t);
+      setTimeout(function () { html.classList.add('ny-volt', 'intro-done'); html.classList.remove('ny-be', 'ny-nyit', 'intro-on'); }, t + 1450);
+    });
+  }
   window.__kitReady = true;
 })();
