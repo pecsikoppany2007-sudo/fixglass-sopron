@@ -1,1 +1,6 @@
 59-u-ed.png https://cdn.muapi.ai/outputs/generated/2f713422-b6df-4fd4-b264-3414204b9968_b45b2177.png
+74-e.png https://cdn.muapi.ai/outputs/generated/6fa634f8-962e-4b83-a357-5599411156a4_851eebf9.png
+74-u.png https://cdn.muapi.ai/outputs/generated/310ff2a8-6e92-46ac-bddd-2380b16fff3d_eb23035f.png
+75-e.png https://cdn.muapi.ai/outputs/generated/5bb05400-6b0b-49ec-87bd-b50cae9223e6_1af7d0bd.png
+75-u.png https://cdn.muapi.ai/outputs/generated/9c5b02c5-d604-4952-91d7-7b1d2f6b1651_ad620dca.png
+68-e.png https://cdn.muapi.ai/outputs/generated/3ee638ee-54c2-4a24-9dc8-c9841561d7bb_c9f94355.png
