@@ -125,6 +125,17 @@
   var aktiv = -1, u = 0, uCel = 0, uRaf = 0, tartD = false, lenyomva = 0;
   var ragad = finom && ered && M.length > 1;
   if (ragad) { html.classList.add('dia-ragad'); ered.style.setProperty('--n', M.length); }
+  /* a párok képeit előre kibontjuk, mielőtt a szakasz a képernyőre ér: görgetés közben ne a dekódolás akasszon */
+  if (ered && 'IntersectionObserver' in window) {
+    var elo = new IntersectionObserver(function (es) {
+      if (!es[0].isIntersecting) return; elo.disconnect();
+      K.$$('img', ered).forEach(function (im, j) {
+        im.loading = 'eager';
+        setTimeout(function () { if (im.decode) im.decode().catch(function () {}); }, j * 60);
+      });
+    }, { rootMargin: '150% 0px' });
+    elo.observe(ered);
+  }
   function ket(n) { return (n < 10 ? '0' : '') + n; }
   function allapotIr() { if (allapot) { var s = K.t(u > 50 ? 'utana' : 'elotte'); if (allapot.textContent !== s) allapot.textContent = s; } }
   function uRajz() { var d = diak[aktiv]; if (d) d.style.setProperty('--u', u.toFixed(2) + '%'); allapotIr(); }
@@ -243,7 +254,7 @@
   if (html.classList.contains('ny-be')) {
     var nyKeret = K.$('.nyito__keret'), nyCv = K.$('.nyito__v'), nyC = nyCv.getContext('2d');
     var nyk = nyKeret.getAttribute('data-kepek').split(',').map(function (u) { var im = new Image(); im.src = u; return im; });
-    var nyR = nyKeret.getBoundingClientRect(), nyD = Math.min(devicePixelRatio || 1, 2);
+    var nyR = nyKeret.getBoundingClientRect(), nyD = Math.min(devicePixelRatio || 1, innerWidth < 700 ? 3 : 2);
     nyCv.width = Math.round(nyR.width * nyD); nyCv.height = Math.round(nyR.height * nyD);
     var nyRajz = function (im) {
       nyC.clearRect(0, 0, nyCv.width, nyCv.height);

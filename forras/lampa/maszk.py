@@ -31,7 +31,9 @@ def kepek(n):
         for nev, im in (('e', e2), ('u', u.astype(np.float32))):
             x = cv2.resize(np.clip(im, 0, 255).astype(np.uint8), (W, int(W / 1.5)), interpolation=cv2.INTER_AREA)
             Image.fromarray(cv2.cvtColor(x, cv2.COLOR_BGR2RGB)).save(R / 'site' / 'img' / f'polir-{nev}-{n}-{W}.webp', quality=86, method=6)
-    mm = rajz(n, P[n]); k = cv2.morphologyEx(mm, cv2.MORPH_GRADIENT, np.ones((5, 5), np.uint8)); k = cv2.GaussianBlur(k, (0, 0), 2.2)
-    rgba = np.dstack([np.full_like(k, 255)] * 3 + [k]); cv2.imwrite(str(R / 'site' / 'img' / f'polir-k-{n}.png'), cv2.resize(rgba, (900, 600)))
+    # körvonal 2400×1600-ban (nagy kijelzőn se nagyítson a böngésző): a sokszöget háromszoros rácson rajzoljuk
+    mm = np.zeros((1800, 2700), np.uint8); cv2.fillPoly(mm, [np.int32(np.float32(P[n]) * 3)], 255); mm = cv2.GaussianBlur(mm, (0, 0), 9)
+    k = cv2.morphologyEx(mm, cv2.MORPH_GRADIENT, np.ones((15, 15), np.uint8)); k = cv2.GaussianBlur(k, (0, 0), 6.6)
+    rgba = np.dstack([np.full_like(k, 255)] * 3 + [k]); cv2.imwrite(str(R / 'site' / 'img' / f'polir-k-{n}.png'), cv2.resize(rgba, (2400, 1600), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9])
 if __name__ == '__main__':
     for n in sys.argv[1:]: kepek(n)

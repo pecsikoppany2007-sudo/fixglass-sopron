@@ -64,7 +64,7 @@ NAIH3 = (NAIH, NAIH.replace('postacím', 'Postanschrift').replace('telefon', 'Te
 
 # ---------------------------------------------------------------- impresszum
 imp = [
-    ('p', J(S3('A weboldal üzemeltetője és a(z) |Betreiber der Website und von |The website and '), (nev,) * 3, S3(' fenntartója:|:| are run by:'))),
+    ('p', S3('A weboldalt a vállalkozás maga üzemelteti:|Die Website wird vom Unternehmen selbst betrieben:|The website is run by the business itself:')),
     ('dl', [
         (S3('Üzemeltető (egyéni vállalkozó)|Betreiber (Einzelunternehmer)|Operator (sole trader)') if egyeni else S3('Üzemeltető cég|Betreiberfirma|Operating company'), own('nev')),
         (S3('Székhely|Sitz|Registered office'), own('szekhely')),
@@ -72,7 +72,7 @@ imp = [
         (S3('Adószám|Steuernummer|Tax number'), own('adoszam')),
         (S3('Az üzlet címe|Adresse|Address'), (f'{nev}, {cim}',) * 3),
     ] + ([(S3('Telefon|Telefon|Phone'), (tel_a,) * 3)] if tel else []) + [
-        (S3('E-mail|E-Mail|E-mail'), own('email')),
+    ] + ([(S3('E-mail|E-Mail|E-mail'), own('email'))] if (O.get('email') or '').strip() else []) + [
         (S3('Tárhelyszolgáltató|Hosting-Anbieter|Hosting provider'), (NETLIFY,) * 3),
     ]),
 ]
@@ -119,6 +119,15 @@ if F.get('telefonos_foglalas'):
         S3('<b>Cél:</b> a foglalás nyilvántartása, és ha szükséges, visszahívás a foglalással kapcsolatban.|<b>Zweck:</b> Erfassung der Reservierung und, falls nötig, ein Rückruf dazu.|<b>Purpose:</b> recording the booking and, if needed, calling you back about it.'),
         S3('<b>Jogalap:</b> a szerződés megkötését megelőzően, az Ön kérésére tett lépések (GDPR 6. cikk (1) bekezdés b) pont).|<b>Rechtsgrundlage:</b> Maßnahmen vor Vertragsschluss auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).|<b>Legal basis:</b> steps taken at your request before entering into a contract (Article 6(1)(b) GDPR).'),
         J(S3('<b>Meddig:</b> |<b>Speicherdauer:</b> |<b>How long:</b> '), tuple(keep.get(l, '') for l in ALL), '.'),
+    ]))
+if F.get('whatsapp_foto'):
+    sec('Telefon és WhatsApp|Telefon und WhatsApp|Phone and WhatsApp')
+    priv.append(('ul', [
+        S3('<b>Adatok:</b> telefonszám, név, ha megadja, és amit küld: például a sérülésről készült fotó, az autó típusa.|<b>Daten:</b> Telefonnummer, Name, falls Sie ihn nennen, und was Sie schicken, zum Beispiel ein Foto des Schadens oder den Autotyp.|<b>Data:</b> your phone number, your name if you give it, and what you send, for example a photo of the damage or the car model.'),
+        S3('<b>Cél:</b> válasz a kérdésére, árajánlat, időpont egyeztetése.|<b>Zweck:</b> Antwort auf Ihre Frage, Preisauskunft, Terminabsprache.|<b>Purpose:</b> answering your question, giving a price, agreeing a time.'),
+        S3('<b>Jogalap:</b> a szerződés megkötését megelőzően, az Ön kérésére tett lépések (GDPR 6. cikk (1) bekezdés b) pont).|<b>Rechtsgrundlage:</b> Maßnahmen vor Vertragsschluss auf Ihre Anfrage (Art. 6 Abs. 1 lit. b DSGVO).|<b>Legal basis:</b> steps taken at your request before entering into a contract (Article 6(1)(b) GDPR).'),
+        S3('<b>Meddig:</b> a beszélgetés lezárását követő 6 hónapig, utána töröljük.|<b>Speicherdauer:</b> bis 6 Monate nach Abschluss des Gesprächs, danach löschen wir sie.|<b>How long:</b> up to 6 months after the conversation ends, then we delete it.'),
+        S3('<b>A WhatsAppról:</b> az üzenetek a WhatsApp (Meta) szolgáltatásán keresztül érkeznek, erre a WhatsApp saját adatkezelési szabályai is vonatkoznak.|<b>Zu WhatsApp:</b> Nachrichten laufen über den Dienst WhatsApp (Meta); dafür gelten auch dessen eigene Datenschutzregeln.|<b>About WhatsApp:</b> messages go through the WhatsApp (Meta) service, whose own privacy rules also apply.'),
     ]))
 if F.get('email_kapcsolat'):
     sec('Levél e-mailben|E-Mail an uns|Writing to us by e-mail')
@@ -175,7 +184,7 @@ priv += [
             S3('. Bírósághoz is fordulhat; a pert a lakóhelye vagy tartózkodási helye szerinti törvényszék előtt is megindíthatja.|. Sie können sich auch an ein Gericht wenden; die Klage kann auch beim Gericht Ihres Wohn- oder Aufenthaltsortes erhoben werden.|. You can also go to court; you may bring the case before the regional court of your place of residence or stay.'))),
     ('h3', S3('Adatbiztonság|Datensicherheit|Security')),
     ('p', S3('Az oldal titkosított kapcsolaton (HTTPS) érhető el. Az Ön által megadott adatokhoz csak azok férnek hozzá, akiknek a munkájukhoz szükséges.|Die Seite ist nur über eine verschlüsselte Verbindung (HTTPS) erreichbar. Auf Ihre Angaben greifen nur die Personen zu, die sie für ihre Arbeit brauchen.|The site is only served over an encrypted connection (HTTPS). Only people who need your details for their work can see them.')),
-    ('p', J(S3('Hatályos: |Gültig ab: |Effective from: '), tuple(CFG.get('hatalyos', ['', '', ''])), '. ', S3('Ha a weboldal változik, ezt a tájékoztatót is frissítjük.|Wenn sich die Website ändert, aktualisieren wir diese Erklärung.|If the website changes, we update this notice.'))),
+    ('p', J(S3('Hatályos: |Gültig ab: |Effective from: '), tuple(h.rstrip('.') for h in CFG.get('hatalyos', ['', '', ''])), '. ', S3('Ha a weboldal változik, ezt a tájékoztatót is frissítjük.|Wenn sich die Website ändert, aktualisieren wir diese Erklärung.|If the website changes, we update this notice.'))),
 ]
 
 # ---------------------------------------------------------------- sütik
