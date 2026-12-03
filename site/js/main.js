@@ -198,7 +198,7 @@
   }
 
   /* ---------- görgetésre: fejléc színe, haladásjelző, kigyúló sorok, parallax, vélemények, diák ---------- */
-  var palya = K.$('.hero-palya'), halad = K.$('.halad'), plx = finom ? K.$$('.parallax img') : [];
+  var heroKep = finom ? K.$('.hero__kep') : null, palya = K.$('.hero-palya'), halad = K.$('.halad'), plx = finom ? K.$$('.parallax img') : [];
   var fut = false, sotetek = K.$$('.sotet');
   function gorgetes() {
     fut = false;
@@ -207,6 +207,8 @@
     var sot = false; sotetek.forEach(function (el) { var q = K.poz(el), t = q.t - y; if (t < 32 && t + q.h > 32) sot = true; });
     html.classList.toggle('a-hero', aHero); html.classList.toggle('a-sotet', sot);
     if (halad) { var max = K.poz(html).h - vh; halad.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0); }
+    /* nyitókép: a fotó lassabban görög, mint az oldal (mélység) */
+    if (heroKep && y < vh * 1.2) heroKep.style.transform = 'translate3d(0,' + (y * 0.28).toFixed(1) + 'px,0)';
     if (finom) {
       vilagit();
       plx.forEach(function (im) {

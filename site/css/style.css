@@ -567,16 +567,24 @@ html.menu-nyitva .menu__nav a{opacity:1;transform:none;transition:opacity .8s va
 .galeria__lab{padding-inline:var(--szel)}
 @media (max-width:900px){.galeria__kepek{height:auto;aspect-ratio:4/3}}
 
-/* v3 nyitókép: nincs nagy cím. A szélvédő sarkában, a gyári jelölés helyén áll a név, mint az üvegbe maratott felirat; az ablaktörlő után jelenik meg */
-.hero__also{display:flex;justify-content:flex-end;padding:0 var(--szel) clamp(28px,6.5vh,64px)}
-.hero__jel{color:rgba(232,237,236,.74);font:500 .72rem/1.7 var(--betu-cimke);font-stretch:118%;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 1px rgba(255,255,255,.18)}
+/* v3.1 nyitókép: tiszta fotó, nyugodt beúszás (sötétből kivilágosodik, közben lassan a helyére áll), a név utána a jobb alsó sarokban */
+.hero__kep::before{content:none}
+.hero__kep::after{opacity:1;background:linear-gradient(rgba(10,11,11,.5),rgba(10,11,11,0) 22%),linear-gradient(to top,rgba(10,11,11,.7),rgba(10,11,11,0) 36%)}
+.hero__kep{will-change:transform}
+.js .hero__kep img{animation:none}
+.js .hero__kep picture{animation:heroBe 2.6s cubic-bezier(.16,1,.3,1) both}
+@keyframes heroBe{from{transform:scale(1.06)}}
+.js .hero::after{content:"";position:absolute;inset:0;z-index:5;background:#0b0c0c;pointer-events:none;animation:heroFuggony 1.5s cubic-bezier(.4,0,.2,1) .05s both}
+@keyframes heroFuggony{to{opacity:0;visibility:hidden}}
+.hero-palya{height:auto}
+.hero{position:relative;height:100svh}
+.hero__also{display:flex;justify-content:flex-end;padding:0 var(--szel) clamp(28px,6.5vh,64px);will-change:auto}
+.hero__jel{color:rgba(232,237,236,.78);font:500 .72rem/1.7 var(--betu-cimke);font-stretch:118%;letter-spacing:.14em;text-transform:uppercase}
 .hero__h1{margin:0;font:inherit;letter-spacing:inherit}
-.hero__marka{display:block;font-size:1.28rem;letter-spacing:.1em;line-height:1.35;color:rgba(240,244,243,.86)}
+.hero__marka{display:block;font-size:1.28rem;letter-spacing:.1em;line-height:1.35;color:rgba(240,244,243,.9)}
 .hero__mit{display:block}
 .hero__hol{margin:0}
-.js .hero__jel{animation:jelBe 1s cubic-bezier(.19,1,.22,1) 2.3s both}
-html.uveg-on .hero__jel{animation:none;opacity:0;transform:translateY(8px)}
-html.uveg-on.torolve .hero__jel{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.19,1,.22,1),transform 1.2s cubic-bezier(.19,1,.22,1)}
+.js .hero__jel{animation:jelBe 1.2s cubic-bezier(.19,1,.22,1) 1.15s both}
 @keyframes jelBe{from{opacity:0;transform:translateY(8px)}}
 @media (max-width:600px){.hero__jel{font-size:.66rem}.hero__marka{font-size:1.1rem}}
-@media (prefers-reduced-motion:reduce){.js .hero__jel,html.uveg-on .hero__jel{animation:none;opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.js .hero__jel,.js .hero__kep picture,.js .hero::after{animation:none}.js .hero::after{display:none}}
