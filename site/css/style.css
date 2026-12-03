@@ -374,10 +374,10 @@ html.uveg-kesz .hero__kep::before,html.uveg-kesz .hero__kep::after{opacity:0}
 .halad i{position:absolute;inset:0;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 50%}
 
 /* betűnként érkező cím (Forge): alulról, elmosódásból */
-.js .cim .b{opacity:0;transform:translateY(.42em);filter:blur(10px)}
-.js .cim.is-in .b{opacity:1;transform:none;filter:blur(0);transition:opacity .9s var(--lassu) calc(var(--i)*28ms),transform 1.1s var(--lassu) calc(var(--i)*28ms),filter .9s var(--lassu) calc(var(--i)*28ms)}
-.js .hero__cim .b{opacity:0;transform:translateY(.5em);filter:blur(12px)}
-.js .hero__cim.is-in .b{opacity:1;transform:none;filter:blur(0);transition:opacity 1.1s var(--lassu) calc(250ms + var(--i)*34ms),transform 1.3s var(--lassu) calc(250ms + var(--i)*34ms),filter 1.1s var(--lassu) calc(250ms + var(--i)*34ms)}
+.js .cim .b{opacity:0;transform:translateY(.42em)}
+.js .cim.is-in .b{opacity:1;transform:none;transition:opacity .9s var(--lassu) calc(var(--i)*28ms),transform 1.1s var(--lassu) calc(var(--i)*28ms)}
+.js .hero__cim .b{opacity:0;transform:translateY(.5em)}
+.js .hero__cim.is-in .b{opacity:1;transform:none;transition:opacity 1.1s var(--lassu) calc(250ms + var(--i)*34ms),transform 1.3s var(--lassu) calc(250ms + var(--i)*34ms)}
 
 /* tablet és telefon */
 @media (max-width:900px){
@@ -432,8 +432,8 @@ html.uveg-kesz .hero__kep::before,html.uveg-kesz .hero__kep::after{opacity:0}
   .hero{position:sticky;top:0;height:100vh}
   .hero__also{will-change:transform,opacity}
 }
-.js .dia__cim .b{opacity:0;transform:translateY(.4em);filter:blur(8px)}
-.js .dia__cim.is-in .b{opacity:1;transform:none;filter:blur(0);transition:opacity .7s var(--lassu) calc(var(--i)*18ms),transform .9s var(--lassu) calc(var(--i)*18ms),filter .7s var(--lassu) calc(var(--i)*18ms)}
+.js .dia__cim .b{opacity:0;transform:translateY(.4em)}
+.js .dia__cim.is-in .b{opacity:1;transform:none;transition:opacity .7s var(--lassu) calc(var(--i)*18ms),transform .9s var(--lassu) calc(var(--i)*18ms)}
 .dia__cim .s{display:inline-block;white-space:nowrap}.dia__cim .b{display:inline-block}
 
 /* előtte–utána egérrel: a szakasz áll, a görgetés lapoz (Forge) */
@@ -559,3 +559,24 @@ html.menu-nyitva .menu__nav a{opacity:1;transform:none;transition:opacity .8s va
 @keyframes fokusz{from{filter:blur(16px);transform:scale(1.035)}to{filter:blur(0);transform:none}}
 .js .hero__kep img{animation:fokusz 2s cubic-bezier(.65,0,.35,1) .35s both}
 @media (prefers-reduced-motion:reduce){.js .hero__kep img{animation:none}}
+/* galéria vásznon, teljes szélességben (ESR: 100svh) */
+.galeria{margin-inline:calc(var(--szel) * -1)}
+.galeria__kepek{aspect-ratio:auto;height:min(100svh,62.5vw)}
+.galeria__vaszon{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:3}
+.galeria.is-vaszon .galeria__kep{visibility:hidden}
+.galeria__lab{padding-inline:var(--szel)}
+@media (max-width:900px){.galeria__kepek{height:auto;aspect-ratio:4/3}}
+
+/* v3 nyitókép: nincs nagy cím. A szélvédő sarkában, a gyári jelölés helyén áll a név, mint az üvegbe maratott felirat; az ablaktörlő után jelenik meg */
+.hero__also{display:flex;justify-content:flex-end;padding:0 var(--szel) clamp(28px,6.5vh,64px)}
+.hero__jel{color:rgba(232,237,236,.74);font:500 .72rem/1.7 var(--betu-cimke);font-stretch:118%;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 1px rgba(255,255,255,.18)}
+.hero__h1{margin:0;font:inherit;letter-spacing:inherit}
+.hero__marka{display:block;font-size:1.28rem;letter-spacing:.1em;line-height:1.35;color:rgba(240,244,243,.86)}
+.hero__mit{display:block}
+.hero__hol{margin:0}
+.js .hero__jel{animation:jelBe 1s cubic-bezier(.19,1,.22,1) 2.3s both}
+html.uveg-on .hero__jel{animation:none;opacity:0;transform:translateY(8px)}
+html.uveg-on.torolve .hero__jel{opacity:1;transform:none;transition:opacity 1s cubic-bezier(.19,1,.22,1),transform 1.2s cubic-bezier(.19,1,.22,1)}
+@keyframes jelBe{from{opacity:0;transform:translateY(8px)}}
+@media (max-width:600px){.hero__jel{font-size:.66rem}.hero__marka{font-size:1.1rem}}
+@media (prefers-reduced-motion:reduce){.js .hero__jel,html.uveg-on .hero__jel{animation:none;opacity:1;transform:none}}

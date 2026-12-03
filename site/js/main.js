@@ -22,7 +22,7 @@
     });
     el.innerHTML = h + '</span>';
   }
-  var cimek = K.$$('.cim, .hero__cim');
+  var cimek = K.$$('.cim');
   cimek.forEach(bont);
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (en) {
     en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
@@ -45,8 +45,8 @@
   function vilagit() {
     vil.forEach(function (el) {
       if (!el._sorok) return;
-      var r = el.getBoundingClientRect(), vh = innerHeight;
-      var p = (vh * 0.82 - r.top) / (r.height + vh * 0.25);
+      var q = K.poz(el), vh = innerHeight, top = q.t - scrollY;
+      var p = (vh * 0.82 - top) / (q.h + vh * 0.25);
       var n = el._sorok.length, lit = Math.floor(p * n + 0.35);
       el._sorok.forEach(function (s, i) { s.classList.toggle('is-ki', i < lit); });
     });
@@ -163,9 +163,9 @@
   }
   function eGorget() {
     if (!ragad) return;
-    var r = ered.getBoundingClientRect(), tav = ered.offsetHeight - innerHeight;
-    if (r.top > innerHeight || r.bottom < 0 || tav <= 0) return;
-    dia(Math.floor(Math.min(0.9999, Math.max(0, -r.top / tav)) * M.length));
+    var q = K.poz(ered), t = q.t - scrollY, tav = q.h - innerHeight;
+    if (t > innerHeight || t + q.h < 0 || tav <= 0) return;
+    dia(Math.floor(Math.min(0.9999, Math.max(0, -t / tav)) * M.length));
   }
   if (M.length && keret) {
     dia(0);
@@ -199,24 +199,25 @@
 
   /* ---------- görgetésre: fejléc színe, haladásjelző, kigyúló sorok, parallax, vélemények, diák ---------- */
   var palya = K.$('.hero-palya'), halad = K.$('.halad'), plx = finom ? K.$$('.parallax img') : [];
-  var fut = false;
+  var fut = false, sotetek = K.$$('.sotet');
   function gorgetes() {
     fut = false;
     var vh = innerHeight, y = scrollY;
-    if (palya) html.classList.toggle('a-hero', palya.getBoundingClientRect().bottom > 60);
-    var sot = false; document.querySelectorAll('.sotet').forEach(function (el) { var r = el.getBoundingClientRect(); if (r.top < 32 && r.bottom > 32) sot = true; }); html.classList.toggle('a-sotet', sot);
-    if (halad) { var max = document.documentElement.scrollHeight - vh; halad.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0); }
+    var aHero = palya ? K.poz(palya).t + K.poz(palya).h - y > 60 : false;
+    var sot = false; sotetek.forEach(function (el) { var q = K.poz(el), t = q.t - y; if (t < 32 && t + q.h > 32) sot = true; });
+    html.classList.toggle('a-hero', aHero); html.classList.toggle('a-sotet', sot);
+    if (halad) { var max = K.poz(html).h - vh; halad.style.setProperty('--p', max > 0 ? (y / max).toFixed(4) : 0); }
     if (finom) {
       vilagit();
       plx.forEach(function (im) {
-        var r = im.parentNode.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
-        var k = (r.top + r.height / 2 - vh / 2) / (vh + r.height);
+        var q = K.poz(im.parentNode), t = q.t - y; if (t + q.h < 0 || t > vh) return;
+        var k = (t + q.h / 2 - vh / 2) / (vh + q.h);
         im.style.transform = 'translate3d(0,' + (k * -9).toFixed(2) + '%,0) scale(1.12)';
       });
     }
     if (nevek.length && Date.now() - vKezi > 900) {
       var best = -1, bd = 1e9, cel = vh * 0.42;
-      nevek.forEach(function (n, i) { var r = n.getBoundingClientRect(); var d = Math.abs(r.top + r.height / 2 - cel); if (r.bottom > 0 && r.top < vh && d < bd) { bd = d; best = i; } });
+      nevek.forEach(function (n, i) { var q = K.poz(n), t = q.t - y; var d = Math.abs(t + q.h / 2 - cel); if (t + q.h > 0 && t < vh && d < bd) { bd = d; best = i; } });
       if (best > -1) vValt(best);
     }
     eGorget();
