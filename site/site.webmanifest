@@ -1,0 +1,20 @@
+{
+ "name": "Fix Glass Sopron",
+ "short_name": "Fix Glass",
+ "start_url": "/",
+ "display": "browser",
+ "background_color": "#eef0ef",
+ "theme_color": "#eef0ef",
+ "icons": [
+  {
+   "src": "/apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "/favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}

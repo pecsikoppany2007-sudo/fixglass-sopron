@@ -1,0 +1,118 @@
+{
+  "_megjegyzes": "Minden új oldalnál ezt töltsd ki, aztán: python3 eszkozok/beallit.py. Üres mező = a jogi oldalon narancs [kitöltendő] jelölés, és az élesítő szkript megáll.",
+  "nev": "FixGlass Hungary Kft.",
+  "rovid": "fixglass",
+  "cim": "9400 Sopron, Vitnyédi utca 39/A",
+  "schema_tipus": "AutoRepair",
+  "_schema_megjegyzes": "Google-nek: CafeOrCoffeeShop, Restaurant, BarOrPub, Winery, Bakery, LocalBusiness, HealthClub, Store...",
+  "koordinata": [
+    47.6897082,
+    16.5803805
+  ],
+  "arkategoria": "$$",
+  "profilok": [
+    "https://www.facebook.com/FixGlassHungaryKft/",
+    "https://www.instagram.com/fixglasshungarykft.sopron/"
+  ],
+  "megosztas_kep": "img/megosztas.jpg",
+  "szin": "#eef0ef",
+  "telefon": "+36 20 444 6622",
+  "email_publikus": "",
+  "netlify": "https://fixglass-sopron.netlify.app",
+  "domain": "",
+  "nyelvek": [
+    "hu",
+    "de",
+    "en"
+  ],
+  "uzemelteto": {
+    "nev": "FixGlass Hungary Kft.",
+    "tipus": "kft",
+    "szekhely": "9463 Sopronhorpács, Fő utca 57.",
+    "nyilv": "Cg. 08-09-037848",
+    "adoszam": "32845192-1-08",
+    "email": ""
+  },
+  "funkciok": {
+    "telefonos_foglalas": true,
+    "email_kapcsolat": false,
+    "urlap": false,
+    "terkep_kattintasra": true,
+    "google_tablazat_menu": false,
+    "decap_cms": false,
+    "analitika": false,
+    "beagyazas_kattintasra": false
+  },
+  "kulso_linkek": [
+    "Google Térkép",
+    "Facebook",
+    "Instagram"
+  ],
+  "fotok": {
+    "hu": "A fényképek a műhely saját képei.",
+    "de": "Die Fotos sind eigene Bilder der Werkstatt.",
+    "en": "The photos are the workshop’s own pictures."
+  },
+  "foglalas_megorzes": {
+    "hu": "a foglalás napját követő 30 napig",
+    "de": "bis 30 Tage nach dem Tag der Reservierung",
+    "en": "until 30 days after the day of the booking"
+  },
+  "hatalyos": [
+    "2026. december 3.",
+    "3. Dezember 2026",
+    "3 December 2026"
+  ],
+  "nyitvatartas": [
+    [
+      "",
+      ""
+    ],
+    [
+      "08:00",
+      "17:00"
+    ],
+    [
+      "08:00",
+      "17:00"
+    ],
+    [
+      "08:00",
+      "17:00"
+    ],
+    [
+      "08:00",
+      "17:00"
+    ],
+    [
+      "08:00",
+      "17:00"
+    ],
+    [
+      "08:00",
+      "12:00"
+    ]
+  ],
+  "kivetelek": {},
+  "_kivetelek_megjegyzes": "ünnepnapok és rendkívüli nyitvatartás: dátum -> [nyit, zár]; üres = zárva",
+  "_nyitvatartas_megjegyzes": "vasárnap az első (JS getDay szerint), üres = zárva; éjfél után zárás: 25:30",
+  "intro": {
+    "be": false,
+    "sor1": "",
+    "felirat": [
+      "",
+      "",
+      ""
+    ]
+  },
+  "tablazat_csv": "",
+  "keszito": {
+    "szoveg": [
+      "Weboldal: kettő",
+      "Website: kettő",
+      "Website: kettő"
+    ],
+    "url": ""
+  },
+  "_keszito_megjegyzes": "lábléc-hivatkozás a stúdióra; üres url = nem jelenik meg"
+}

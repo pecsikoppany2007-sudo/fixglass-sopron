@@ -1,0 +1,8 @@
+node_modules
+teszt/eredmeny/
+__pycache__/
+.DS_Store
+forras/nem-kell/
+forras/igazitott/
+forras/polir/
+forras/szeles/

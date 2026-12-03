@@ -1,0 +1,10 @@
+[
+ {"n":"74","cim":["Kőfelverődés a szélvédőn","Steinschlag in der Windschutzscheibe","Stone chip in a windscreen"],"le":["Csillag alakú sérülés, gyantával kitöltve.","Sternförmiger Schaden, mit Harz gefüllt.","A star-shaped break, filled with resin."]},
+ {"n":"24","cim":["Félhold alakú kőfelverődés","Halbmondförmiger Steinschlag","Half-moon stone chip"],"le":["A javítás után közelről is alig látszik.","Nach der Reparatur auch aus der Nähe kaum zu sehen.","Hard to spot even up close after the repair."]},
+ {"n":"51","cim":["Fényszóró-polírozás","Scheinwerfer polieren","Headlight polishing"],"le":["Besárgult, matt búra. Polírozás után újra átlátszó.","Vergilbtes, mattes Glas. Nach dem Polieren wieder klar.","A yellowed, matt lens, clear again after polishing."]},
+ {"n":"68","cim":["Fényszóró-polírozás","Scheinwerfer polieren","Headlight polishing"],"le":["A fény újra tisztán megy át a búrán.","Das Licht geht wieder klar durch das Glas.","Light passes cleanly through the lens again."]},
+ {"n":"37","cim":["Fényszóró-polírozás","Scheinwerfer polieren","Headlight polishing"],"le":["Matt, karcos búra, a karosszériát leragasztva polírozzuk.","Mattes, zerkratztes Glas, die Karosserie wird abgeklebt.","A matt, scratched lens, polished with the bodywork taped off."]},
+ {"n":"69","cim":["Utastér, műszerfal","Innenraum, Armaturenbrett","Interior, dashboard"],"le":["A műszerfal és a műanyag elemek portalanítva, ápolva.","Armaturenbrett und Kunststoffteile entstaubt und gepflegt.","Dashboard and plastic trim dusted and treated."]},
+ {"n":"60","cim":["Kárpittisztítás","Polsterreinigung","Upholstery cleaning"],"le":["Az ülések gépi kárpittisztítása.","Maschinelle Reinigung der Sitzpolster.","Machine cleaning of the seat upholstery."]},
+ {"n":"72","cim":["Kárpittisztítás","Polsterreinigung","Upholstery cleaning"],"le":["Foltos vezetőülés és szőnyeg, tisztítás után.","Fleckiger Fahrersitz und Fußmatte, nach der Reinigung.","A stained driver’s seat and mat, after cleaning."]}
+]
