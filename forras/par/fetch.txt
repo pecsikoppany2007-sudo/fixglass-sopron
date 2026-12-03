@@ -4,3 +4,12 @@
 75-e.png https://cdn.muapi.ai/outputs/generated/5bb05400-6b0b-49ec-87bd-b50cae9223e6_1af7d0bd.png
 75-u.png https://cdn.muapi.ai/outputs/generated/9c5b02c5-d604-4952-91d7-7b1d2f6b1651_ad620dca.png
 68-e.png https://cdn.muapi.ai/outputs/generated/3ee638ee-54c2-4a24-9dc8-c9841561d7bb_c9f94355.png
+59-u.png https://cdn.muapi.ai/outputs/generated/befea77c-d9ed-45fc-b009-9e9199b62764_7a40171b.png
+51-e.png https://cdn.muapi.ai/outputs/generated/c58fc6e5-95d1-4995-8fc3-afe77a442918_006e718f.png
+37-e.png https://cdn.muapi.ai/outputs/generated/789ee3f8-c016-46e8-b745-fcebe18ea768_41bcc314.png
+59-e.png https://cdn.muapi.ai/outputs/generated/5c77dbe9-3c10-4bfb-a106-62ac909aaa92_ec94a4e7.png
+65-e.png https://cdn.muapi.ai/outputs/generated/6700d682-ea00-44e4-b1bc-2fdf07fa1265_227ae69e.png
+51-u.png https://cdn.muapi.ai/outputs/generated/48e4e89f-ed95-4c5e-b8f4-1cf3487b63d8_b16bc15c.png
+68-u.png https://cdn.muapi.ai/outputs/generated/60b3cb93-2c02-41ff-8741-83a4766a8c08_d00e19b9.png
+37-u.png https://cdn.muapi.ai/outputs/generated/99d5af48-0e47-402b-ac72-14399141b1db_6349c226.png
+65-u.png https://cdn.muapi.ai/outputs/generated/c93ee823-61fe-4b2c-b657-cf87caf11d4a_af50af52.png
