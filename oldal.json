@@ -36,14 +36,15 @@
     "email": ""
   },
   "funkciok": {
-    "telefonos_foglalas": true,
+    "telefonos_foglalas": false,
     "email_kapcsolat": false,
     "urlap": false,
     "terkep_kattintasra": true,
     "google_tablazat_menu": false,
     "decap_cms": false,
     "analitika": false,
-    "beagyazas_kattintasra": false
+    "beagyazas_kattintasra": false,
+    "whatsapp_foto": true
   },
   "kulso_linkek": [
     "Google Térkép",
@@ -54,11 +55,6 @@
     "hu": "A fényképek a műhely saját képei.",
     "de": "Die Fotos sind eigene Bilder der Werkstatt.",
     "en": "The photos are the workshop’s own pictures."
-  },
-  "foglalas_megorzes": {
-    "hu": "a foglalás napját követő 30 napig",
-    "de": "bis 30 Tage nach dem Tag der Reservierung",
-    "en": "until 30 days after the day of the booking"
   },
   "hatalyos": [
     "2026. december 3.",

@@ -73,6 +73,12 @@
     var cv = box.querySelector('canvas'), c = cv.getContext('2d');
     var mk = document.createElement('canvas'), m = mk.getContext('2d');
     var tk = document.createElement('canvas'), t = tk.getContext('2d');
+    /* nedves fátyol: ahol épp polírozol, egy pillanatra tejes lesz a búra, aztán kitisztul */
+    var nk = document.createElement('canvas'), nc = nk.getContext('2d');
+    var M = null, KV = null, mSum = 1, hint = true;
+    /* a búra pulzáló körvonala külön <img>: CSS-animáció, a vásznat nem kell minden képkockán újrarajzolni */
+    var kvEl = document.createElement('img'); kvEl.className = 'polir__korv'; kvEl.alt = ''; kvEl.setAttribute('aria-hidden', 'true'); box.appendChild(kvEl);
+    function jel() { box.classList.toggle('polir--jel', hint && !nyugi && !!KV); }
     var pctEl = K.$('[data-polir-pct]'), gombok = K.$$('[data-lampa]');
     var E = null, U = null, akt = 0, W = 0, H = 0, dpr = 1, r = 60;
     var lx = null, ly = null, px = -1, py = -1, fen = 0, fut = false, kesz = false, szamolt = 0, nyom = false, jart = false, toltve = false;
@@ -80,13 +86,13 @@
 
     function meret() {
       var b = box.getBoundingClientRect(); if (!b.width) return;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 3 : 2);
       var nW = Math.round(b.width * dpr), nH = Math.round(b.height * dpr);
       if (nW === W && nH === H) return;
       var regi = null;
       if (mk.width) { regi = document.createElement('canvas'); regi.width = mk.width; regi.height = mk.height; regi.getContext('2d').drawImage(mk, 0, 0); }
       W = cv.width = tk.width = nW; H = cv.height = tk.height = nH;
-      mk.width = Math.max(1, Math.round(W / 2)); mk.height = Math.max(1, Math.round(H / 2));
+      mk.width = nk.width = Math.max(1, Math.round(W / 2)); mk.height = nk.height = Math.max(1, Math.round(H / 2));
       if (regi) m.drawImage(regi, 0, 0, mk.width, mk.height);
       r = b.width * (b.width < 640 ? 0.12 : 0.075);
       box.style.setProperty('--d', Math.round(r * 1.7) + 'px');
@@ -96,9 +102,17 @@
       if (!E) return;
       c.globalCompositeOperation = 'source-over';
       c.drawImage(E, 0, 0, W, H);
+      /* csak a búrán tisztul: a húzás nyomát a lámpa maszkja vágja */
       t.globalCompositeOperation = 'copy'; t.drawImage(mk, 0, 0, W, H);
+      if (M) { t.globalCompositeOperation = 'destination-in'; t.drawImage(M, 0, 0, W, H); }
       t.globalCompositeOperation = 'source-in'; t.drawImage(U, 0, 0, W, H);
       c.drawImage(tk, 0, 0);
+      if (nedv > 0.01) {
+        t.globalCompositeOperation = 'copy'; t.drawImage(nk, 0, 0, W, H);
+        if (M) { t.globalCompositeOperation = 'destination-in'; t.drawImage(M, 0, 0, W, H); }
+        t.globalCompositeOperation = 'source-in'; t.fillStyle = 'rgba(236,238,236,.62)'; t.fillRect(0, 0, W, H);
+        c.drawImage(tk, 0, 0);
+      }
       if (fen > 0.02 && px >= 0) {
         var X = px * dpr, Y = py * dpr, R = r * dpr * 1.05, g = c.createRadialGradient(X, Y, 0, X, Y, R);
         g.addColorStop(0, 'rgba(255,255,255,' + (0.2 * fen).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -108,8 +122,11 @@
     }
     function folt(x, y, k) {
       var s = mk.width / box.clientWidth, R = r * s, X = x * s, Y = y * s, g = m.createRadialGradient(X, Y, 0, X, Y, R);
-      g.addColorStop(0, 'rgba(0,0,0,' + (0.1 * k) + ')'); g.addColorStop(0.6, 'rgba(0,0,0,' + (0.06 * k) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      g.addColorStop(0, 'rgba(0,0,0,' + (0.15 * k) + ')'); g.addColorStop(0.6, 'rgba(0,0,0,' + (0.09 * k) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
       m.fillStyle = g; m.fillRect(X - R, Y - R, R * 2, R * 2);
+      var g2 = nc.createRadialGradient(X, Y, 0, X, Y, R * 0.9);
+      g2.addColorStop(0, 'rgba(0,0,0,.5)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
+      nc.fillStyle = g2; nc.fillRect(X - R, Y - R, R * 2, R * 2); nedv = 1;
     }
     function huz(x, y, k) {
       if (kesz || !E) { lx = x; ly = y; return; }
@@ -119,18 +136,21 @@
         if (d < 1) return;
         for (var i = 1; i <= n; i++) folt(lx + dx * i / n, ly + dy * i / n, k);
       }
-      lx = x; ly = y; px = x; py = y; fen = 1; jart = true; indit();
+      lx = x; ly = y; px = x; py = y; fen = 1; jart = true; if (hint) { hint = false; jel(); } indit();
     }
     var kis = document.createElement('canvas'); kis.width = 48; kis.height = 32; var kc2 = kis.getContext('2d', { willReadFrequently: true });
     function szamol() {
-      kc2.clearRect(0, 0, 48, 32); kc2.drawImage(mk, 0, 0, 48, 32);
+      kc2.globalCompositeOperation = 'copy'; kc2.drawImage(mk, 0, 0, 48, 32);
+      if (M) { kc2.globalCompositeOperation = 'destination-in'; kc2.drawImage(M, 0, 0, 48, 32); }
+      kc2.globalCompositeOperation = 'source-over';
       var d = kc2.getImageData(0, 0, 48, 32).data, s = 0;
       for (var i = 3; i < d.length; i += 4) s += d[i];
-      var p = Math.min(100, Math.round(s / (48 * 32 * 255) * 100 / 0.94));
+      var p = Math.min(100, Math.round(s / mSum * 100 / 0.94));
       pctEl.textContent = p;
       if (p >= 90 && !kesz) befejez();
     }
     function befejez() { kesz = true; vegAnim = performance.now(); pctEl.textContent = '100'; indit(); }
+    var nedv = 0, lat = false, vis = false, fel = false;
     function indit() { if (!fut) { fut = true; requestAnimationFrame(keret); } }
     function keret(now) {
       fut = false;
@@ -140,18 +160,27 @@
         if (q >= 1) { m.fillRect(0, 0, mk.width, mk.height); vegAnim = 0; }
       }
       fen *= 0.9;
+      if (nedv > 0.01) { nedv *= 0.93; nc.globalCompositeOperation = 'destination-out'; nc.fillStyle = 'rgba(0,0,0,.09)'; nc.fillRect(0, 0, nk.width, nk.height); nc.globalCompositeOperation = 'source-over'; }
       rajz();
       if (now - szamolt > 400 && !kesz) { szamolt = now; szamol(); }
-      if (fen > 0.02 || vegAnim || demo) { fut = true; requestAnimationFrame(keret); }
+      if (vis && (fen > 0.02 || vegAnim || demo || nedv > 0.01)) { fut = true; requestAnimationFrame(keret); }
       else if (!kesz) szamol();
     }
     function ujra() {
-      m.clearRect(0, 0, mk.width, mk.height); kesz = false; vegAnim = 0; lx = null; pctEl.textContent = '0'; rajz();
+      m.clearRect(0, 0, mk.width, mk.height); nc.clearRect(0, 0, nk.width, nk.height); nedv = 0; kesz = false; vegAnim = 0; lx = null; pctEl.textContent = '0'; hint = true; jel(); rajz(); indit();
     }
     function tolt(i, kesz2) {
-      var w = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1250 ? 1800 : 1200, n = 0, e = new Image(), u = new Image();
-      function k() { if (++n === 2 && i === akt) { E = e; U = u; ujra(); if (kesz2) kesz2(); } }
-      e.onload = u.onload = k;
+      var w = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1250 ? 1800 : 1200, n = 0, e = new Image(), u = new Image(), mm = new Image(), kv = new Image();
+      function k() {
+        if (++n === 4 && i === akt) {
+          E = e; U = u; M = mm; KV = kv; kvEl.src = kv.src;
+          kc2.globalCompositeOperation = 'copy'; kc2.drawImage(M, 0, 0, 48, 32); kc2.globalCompositeOperation = 'source-over';
+          var d = kc2.getImageData(0, 0, 48, 32).data; mSum = 1; for (var j = 3; j < d.length; j += 4) mSum += d[j];
+          ujra(); if (kesz2) kesz2();
+        }
+      }
+      e.onload = u.onload = mm.onload = kv.onload = k;
+      mm.src = 'img/polir-m-' + LAMPAK[i] + '.png'; kv.src = 'img/polir-k-' + LAMPAK[i] + '.png';
       e.src = 'img/polir-e-' + LAMPAK[i] + '-' + w + '.webp'; u.src = 'img/polir-u-' + LAMPAK[i] + '-' + w + '.webp';
     }
     /* bemutató: egy lassú húzás végig a lámpán, ha a látogató még nem nyúlt hozzá (Enterrel: az egész) */
@@ -167,6 +196,7 @@
         var q = Math.max(0, Math.min(1, (now - t0) / hossz)), f = q * (pont.length - 1), j = Math.min(pont.length - 2, Math.floor(f)), a = f - j;
         var e = 0.5 - Math.cos(Math.PI * a) / 2;
         huz((pont[j][0] + (pont[j + 1][0] - pont[j][0]) * e) * bw, (pont[j][1] + (pont[j + 1][1] - pont[j][1]) * e) * bh, teljes ? 2.2 : 1);
+        if (!vis) { demo = null; jart = false; ujra(); return; } /* kigörgettek mellőle: nem fut a háttérben, visszaállunk */
         if (q < 1) requestAnimationFrame(lep); else { demo = null; lx = null; px = -1; if (teljes && !kesz) befejez(); }
       })(t0);
     }
@@ -207,10 +237,17 @@
     /* csak akkor töltjük be, ha közel van; ha a látogató 1,8 mp-ig nem nyúl hozzá, egy húzással megmutatjuk */
     var io = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
+        lat = x.isIntersecting; if (lat) indit();
         if (x.isIntersecting && !toltve) { toltve = true; meret(); tolt(0); }
-        if (x.isIntersecting && x.intersectionRatio > 0.6 && !jart && !nyugi) setTimeout(function () { if (!jart) bemutat(false); }, 1800);
       });
-    }, { rootMargin: '500px 0px', threshold: [0, 0.6] });
+    }, { rootMargin: '500px 0px' });
+    /* valódi láthatóság: csak látható vásznon fut a rajzolás és a bemutató */
+    new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        vis = x.isIntersecting; fel = x.intersectionRatio > 0.6; if (vis) indit();
+        if (fel && !jart && !nyugi) setTimeout(function () { if (!jart && fel) bemutat(false); }, 1800);
+      });
+    }, { threshold: [0, 0.6] }).observe(box);
     io.observe(box);
   }
 
@@ -292,7 +329,7 @@
     }
     function megy() { if (!fut) { fut = true; requestAnimationFrame(lep); } }
     function meret() {
-      var b = ker.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var b = ker.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, innerWidth < 700 ? 3 : 2);
       W = b.width; H = b.height; TB = W < 600 ? 88 : Math.round(Math.max(120, Math.min(214, W * .15)));
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       if (!S.benn) S.pos = null;

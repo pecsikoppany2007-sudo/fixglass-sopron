@@ -622,3 +622,10 @@ html.ny-volt .fejlec,html.ny-volt .sarok{animation:jelBe .9s cubic-bezier(.19,1,
 @media (max-width:700px){.galeria__felirat{height:auto}}
 /* a homályos háttérkép világos oldalon párának látszott és drága volt: kivéve */
 .eredmenyek__hatter{display:none}
+
+/* v4.1: a felirat a bal alsó sarokba, a kisbusz rendszámától távol (ott nyugodt a térkő, és a sötétítés is ott a legerősebb) */
+.hero__also{justify-content:flex-start}
+.hero__jel{text-shadow:0 1px 14px rgba(8,9,9,.55)}
+.polir__korv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .4s}
+.polir--jel .polir__korv{animation:korvP 2.64s ease-in-out infinite}
+@keyframes korvP{0%,100%{opacity:0}50%{opacity:.6}}
