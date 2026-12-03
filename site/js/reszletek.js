@@ -386,3 +386,10 @@
   });
   document.documentElement.classList.add('uveg-tores');
 })();
+
+/* Előtte–utána: a bélyegképoszlop pont olyan magas, mint a nagy kép (gépen), ne lógjon alá. */
+(function () {
+  var k = document.querySelector('.dia__keret'), s = document.querySelector('.sin');
+  if (!k || !s || !window.ResizeObserver) return;
+  new ResizeObserver(function () { s.style.setProperty('--keret-h', k.offsetHeight + 'px'); }).observe(k);
+})();

@@ -18,7 +18,10 @@
     var i = 0, h = '<span aria-hidden="true">';
     txt.split(' ').forEach(function (w, wi) {
       if (wi) h += ' ';
-      h += '<span class="s">' + Array.prototype.map.call(w, function (c) { return '<span class="b" style="--i:' + (i++) + '">' + K.esc(c) + '</span>'; }).join('') + '</span>';
+      /* kötőjel után törhet a sor (pl. Fényszóró-polírozás keskeny oszlopban) */
+      w.replace(/([-–])/g, '$1\u0001').split('\u0001').forEach(function (r) {
+        if (r) h += '<span class="s">' + Array.prototype.map.call(r, function (c) { return '<span class="b" style="--i:' + (i++) + '">' + K.esc(c) + '</span>'; }).join('') + '</span>';
+      });
     });
     el.innerHTML = h + '</span>';
   }

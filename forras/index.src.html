@@ -67,7 +67,7 @@
 
   <div class="hero-palya">
   <section class="hero" id="top">
-    <div class="hero__kep">{{PIC muhely | 100vw | A Fix Glass műhelye Sopronban, a Vitnyédi utcában, előtte a céges kisbusz | hero}}</div>
+    <div class="hero__kep">{{PIC muhely | (max-aspect-ratio: 3/2) 150vh, 100vw | A Fix Glass műhelye Sopronban, a Vitnyédi utcában, előtte a céges kisbusz | hero}}</div>
     <div class="nyito" aria-hidden="true"><div class="nyito__keret" data-kepek="img/laci-szelvedo-640.webp,img/auto-tt-640.webp,img/polirozo-640.webp,img/utana-51-640.webp,img/laci-javit-640.webp,img/auto-mustang-640.webp,img/keszlet-640.webp,img/laci-muhely-640.webp"><canvas class="nyito__v"></canvas></div></div>
     <div class="hero__also">
       <div class="hero__jel">
@@ -82,7 +82,7 @@
     <h2 class="cimke allitas__c" id="allitasC" data-i18n="aC">Fix Glass, Sopron</h2>
     <p class="allitas__sz" data-vilagit data-i18n="aSz">Bán László 15 éve javít szélvédőt Sopronban. Az árat előre megmondja, a műhely falán is ott van. A szélvédőjavításra élettartam-garanciát ad, cserét nem vállal, és azt is kimondja, ha egy sérülésen a gyanta már nem segít.</p>
     <figure class="allitas__kep">
-      <div class="parallax">{{PIC laci-javit | 100vw | Bán László a gyantázó készüléket igazítja a szélvédőn | lazy}}</div>
+      <div class="parallax">{{PIC laci-javit | (max-width: 900px) 115vw, 110vw | Bán László a gyantázó készüléket igazítja a szélvédőn | lazy}}</div>
       <figcaption class="cimke" data-i18n="aKep">Kőfelverődés javítása, Vitnyédi utca</figcaption>
     </figure>
   </section>
@@ -105,8 +105,8 @@
   <section class="arlista racs" id="arlista" aria-labelledby="arlistaC">
     <div class="arlista__bal">
       <p class="cimke" data-i18n="arL">Árlista</p>
-      <h2 class="cim" id="arlistaC" data-i18n="arC">Árak, ahogy a műhely falán</h2>
-      <p class="arlista__meg" data-i18n="arMeg">Forintban, a műhely falán lévő tábla alapján.</p>
+      <h2 class="cim" id="arlistaC" data-i18n="arC">Ugyanazok az árak, mint a műhely falán</h2>
+      <p class="arlista__meg" data-i18n="arMeg">Minden ár forintban.</p>
       <div class="szamolo" data-szamolo>
         <div class="szamolo__fulek" role="tablist" aria-label="Számoló">
           <button type="button" role="tab" aria-selected="true" data-fajta="kavics" data-i18n="szK">Kőfelverődés</button>
@@ -152,21 +152,21 @@
         <h3 class="arcsoport__c" data-i18n="g3">Autókozmetika, 5 személyes autóra</h3>
         <dl class="arsorok arsorok--csomag">
           <div><dt><details><summary data-i18n="p1">FixFresh</summary><p data-i18n="p1t">Az utastér és a csomagtér alapos porszívózása. A műszerfal és a műanyag elemek portalanítása, ápolása. Üvegfelületek tisztítása, gumiszőnyeg tisztítása.</p></details></dt><dd data-i18n="p1a">14 900 Ft-tól</dd></div>
-          <div><dt><details><summary data-i18n="p2">FixComfort</summary><p data-i18n="p2t">Mint a FixFresh, és géppel tisztítjuk az első és a hátsó üléseket. Bőr belsőnél a teljes kárpit mélytisztítása és ápolása. Ajtófalcok tisztítása.</p></details></dt><dd data-i18n="p2a">34 900 Ft-tól</dd></div>
-          <div><dt><details><summary data-i18n="p3">FixPremium</summary><p data-i18n="p3t">Mint a FixComfort, és géppel tisztítjuk az ajtókárpitokat és a csomagtér kárpitját is. Biztonsági övek tisztítása.</p></details></dt><dd data-i18n="p3a">54 900 Ft-tól</dd></div>
+          <div><dt><details><summary data-i18n="p2">FixComfort</summary><p data-i18n="p2t">A FixFresh mellé géppel tisztítjuk az első és a hátsó üléseket. Bőr belsőnél a teljes kárpit mélytisztítása és ápolása. Ajtófalcok tisztítása.</p></details></dt><dd data-i18n="p2a">34 900 Ft-tól</dd></div>
+          <div><dt><details><summary data-i18n="p3">FixPremium</summary><p data-i18n="p3t">A FixComfort mellé géppel tisztítjuk az ajtókárpitokat és a csomagtér kárpitját is. Biztonsági övek tisztítása.</p></details></dt><dd data-i18n="p3a">54 900 Ft-tól</dd></div>
           <div><dt data-i18n="r9">Felár: állatszőr</dt><dd>+5 000 Ft</dd></div>
           <div><dt data-i18n="r10">Felár: nagyon koszos autó</dt><dd>+5 000 Ft</dd></div>
           <div><dt data-i18n="r11">Felár: 7 személyes autó</dt><dd>+5 000 Ft</dd></div>
           <div><dt data-i18n="r12">Felár: 9 személyes autó</dt><dd>+10 000 Ft</dd></div>
         </dl>
-        <p class="arcsoport__megj" data-i18n="g3m">A felhasznált anyagokra és a munkára garanciát vállalunk. Nem vonatkozik az oldal- és tetőkárpitra, mert idős autóknál vagy gyenge ragasztásnál megereszkedhet, és az autó elektronikájára.</p>
+        <p class="arcsoport__megj" data-i18n="g3m">A felhasznált anyagokra és a munkára garanciát vállalunk. Nem vonatkozik az autó elektronikájára, sem az oldal- és tetőkárpitra, mert az idős autóknál vagy gyenge ragasztásnál megereszkedhet.</p>
       </div>
       <div class="arcsoport">
         <h3 class="arcsoport__c" data-i18n="g4">Ózonos utastér-fertőtlenítés</h3>
         <dl class="arsorok"><div><dt data-i18n="r13">Egy autó</dt><dd>5 000 Ft</dd></div></dl>
       </div>
       <figure class="arlista__tabla">
-        {{PIC arlista-tabla | (max-width: 900px) 60vw, 16vw | A műhely kifüggesztett árlistája magyarul és németül | lazy}}
+        {{PIC arlista-tabla | (max-width: 900px) 92vw, 440px | A műhely kifüggesztett árlistája magyarul és németül | lazy}}
         <figcaption class="cimke" data-i18n="tabla">A tábla a műhely falán</figcaption>
       </figure>
     </div>
@@ -175,20 +175,20 @@
   <section class="munkak sotet" id="munkak" aria-labelledby="munkakC">
     <div class="racs">
       <h2 class="cimke munkak__c" id="munkakC" data-i18n="mC">Amit vállalunk</h2>
-      <p class="munkak__sz" data-vilagit data-i18n="mSz">Szélvédőt javítunk, fényszórót polírozunk, és rendbe tesszük az autó belsejét. Ha használt autót vettél, eladnád, vagy csak a kutya utazott sokat hátul.</p>
+      <p class="munkak__sz" data-vilagit data-i18n="mSz">Szélvédőt javítunk, fényszórót polírozunk, és rendbe tesszük az autó belsejét. Ez jól jön, ha használt autót vettél, eladnád, vagy sokat utazott hátul a kutya.</p>
       <div class="munkak__kepek" aria-hidden="true">
-        <div class="munkak__kep is-on">{{PIC laci-szelvedo | 40vw | | lazy}}</div>
-        <div class="munkak__kep">{{PIC utana-51 | 40vw | | lazy}}</div>
-        <div class="munkak__kep">{{PIC utaster | 40vw | | lazy}}</div>
-        <div class="munkak__kep">{{PIC mikroszalas | 40vw | | lazy}}</div>
-        <div class="munkak__kep">{{PIC keszlet | 40vw | | lazy}}</div>
+        <div class="munkak__kep is-on">{{PIC laci-szelvedo | (max-width: 900px) 100vw, 52vw | | lazy}}</div>
+        <div class="munkak__kep">{{PIC utana-51 | (max-width: 900px) 100vw, 52vw | | lazy}}</div>
+        <div class="munkak__kep">{{PIC utaster | (max-width: 900px) 100vw, 52vw | | lazy}}</div>
+        <div class="munkak__kep">{{PIC mikroszalas | (max-width: 900px) 100vw, 52vw | | lazy}}</div>
+        <div class="munkak__kep">{{PIC keszlet | (max-width: 900px) 100vw, 52vw | | lazy}}</div>
       </div>
       <ol class="munkak__lista">
         <li data-kep="0"><span class="szam">01</span><span class="munkak__n" data-i18n="s1">Szélvédőjavítás</span><span class="munkak__l" data-i18n="s1l">Kőfelverődés és repedés, élettartam-garanciával</span></li>
         <li data-kep="1"><span class="szam">02</span><span class="munkak__n" data-i18n="s2">Fényszóró-polírozás</span><span class="munkak__l" data-i18n="s2l">Besárgult, matt lámpabúrákra</span></li>
         <li data-kep="2"><span class="szam">03</span><span class="munkak__n" data-i18n="s3">Autókozmetika</span><span class="munkak__l" data-i18n="s3l">FixFresh, FixComfort, FixPremium belső takarítás</span></li>
-        <li data-kep="3"><span class="szam">04</span><span class="munkak__n" data-i18n="s4">Ózonos fertőtlenítés</span><span class="munkak__l" data-i18n="s4l">Az utastér fertőtlenítése ózonnal</span></li>
-        <li data-kep="4"><span class="szam">05</span><span class="munkak__n" data-i18n="s5">Ajándékkártya</span><span class="munkak__l" data-i18n="s5l">Fix Glass ajándékkártya, 5 000 Ft-tól</span></li>
+        <li data-kep="3"><span class="szam">04</span><span class="munkak__n" data-i18n="s4">Ózonos fertőtlenítés</span><span class="munkak__l" data-i18n="s4l">Autónként 5 000 Ft</span></li>
+        <li data-kep="4"><span class="szam">05</span><span class="munkak__n" data-i18n="s5">Ajándékkártya</span><span class="munkak__l" data-i18n="s5l">5 000 Ft-tól</span></li>
       </ol>
     </div>
   </section>
