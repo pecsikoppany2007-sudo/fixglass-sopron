@@ -43,7 +43,7 @@ print('ok', len(out))
 
 # --- egy csomag: a hat szkript tömörítve egy fájlba (Lighthouse: kevesebb kérés, kisebb JS) ---
 import subprocess, hashlib
-JS = ['oldal.js', 'szovegek.js', 'munkak.js', 'kit.js', 'main.js', 'reszletek.js', 'uveg.js']
+JS = ['oldal.js', 'szovegek.js', 'munkak.js', 'kit.js', 'main.js', 'reszletek.js']
 subprocess.run(['npx', 'terser', *[str(S / 'js' / f) for f in JS], '-c', '-m', '-o', str(S / 'js' / 'app.js')], check=True, cwd=str(S.parent))
 ver = hashlib.md5((S / 'js' / 'app.js').read_bytes()).hexdigest()[:8]
 html = (S / 'index.html').read_text()

@@ -75,7 +75,7 @@
     var tk = document.createElement('canvas'), t = tk.getContext('2d');
     /* nedves fátyol: ahol épp polírozol, egy pillanatra tejes lesz a búra, aztán kitisztul */
     var nk = document.createElement('canvas'), nc = nk.getContext('2d');
-    var M = null, KV = null, mSum = 1, hint = true, csillan = 0;
+    var M = null, KV = null, mSum = 1, hint = true;
     var pctEl = K.$('[data-polir-pct]'), gombok = K.$$('[data-lampa]');
     var E = null, U = null, akt = 0, W = 0, H = 0, dpr = 1, r = 60;
     var lx = null, ly = null, px = -1, py = -1, fen = 0, fut = false, kesz = false, szamolt = 0, nyom = false, jart = false, toltve = false;
@@ -109,14 +109,6 @@
         if (M) { t.globalCompositeOperation = 'destination-in'; t.drawImage(M, 0, 0, W, H); }
         t.globalCompositeOperation = 'source-in'; t.fillStyle = 'rgba(236,238,236,.62)'; t.fillRect(0, 0, W, H);
         c.drawImage(tk, 0, 0);
-      }
-      if (csillan > 0 && M) {
-        /* kész: egy fénycsík fut végig a tiszta búrán */
-        var q = 1 - csillan, gx = (-0.3 + q * 1.6) * W, lg = t.createLinearGradient(gx - W * .16, 0, gx + W * .16, H * .4);
-        lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, 'rgba(255,255,255,.55)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
-        t.globalCompositeOperation = 'copy'; t.drawImage(M, 0, 0, W, H);
-        t.globalCompositeOperation = 'source-in'; t.fillStyle = lg; t.fillRect(0, 0, W, H);
-        c.globalCompositeOperation = 'screen'; c.drawImage(tk, 0, 0); c.globalCompositeOperation = 'source-over';
       }
       if (hint && KV && !nyugi) {
         /* amíg nem nyúltak hozzá: a búra körvonala halkan pulzál, hogy látszódjon, hol lehet polírozni */
@@ -158,8 +150,8 @@
       pctEl.textContent = p;
       if (p >= 90 && !kesz) befejez();
     }
-    function befejez() { kesz = true; vegAnim = performance.now(); csillanT = vegAnim + 500; pctEl.textContent = '100'; indit(); }
-    var nedv = 0, csillanT = 0, lat = false;
+    function befejez() { kesz = true; vegAnim = performance.now(); pctEl.textContent = '100'; indit(); }
+    var nedv = 0, lat = false;
     function indit() { if (!fut) { fut = true; requestAnimationFrame(keret); } }
     function keret(now) {
       fut = false;
@@ -170,14 +162,13 @@
       }
       fen *= 0.9;
       if (nedv > 0.01) { nedv *= 0.93; nc.globalCompositeOperation = 'destination-out'; nc.fillStyle = 'rgba(0,0,0,.09)'; nc.fillRect(0, 0, nk.width, nk.height); nc.globalCompositeOperation = 'source-over'; }
-      if (csillanT && now > csillanT) { csillan = 1 - Math.min(1, (now - csillanT) / 1300); if (csillan <= 0) { csillan = 0; csillanT = 0; } }
       rajz();
       if (now - szamolt > 400 && !kesz) { szamolt = now; szamol(); }
-      if (fen > 0.02 || vegAnim || demo || nedv > 0.01 || csillanT || (hint && lat)) { fut = true; requestAnimationFrame(keret); }
+      if (fen > 0.02 || vegAnim || demo || nedv > 0.01 || (hint && lat)) { fut = true; requestAnimationFrame(keret); }
       else if (!kesz) szamol();
     }
     function ujra() {
-      m.clearRect(0, 0, mk.width, mk.height); nc.clearRect(0, 0, nk.width, nk.height); nedv = 0; csillan = 0; csillanT = 0; kesz = false; vegAnim = 0; lx = null; pctEl.textContent = '0'; hint = true; rajz(); indit();
+      m.clearRect(0, 0, mk.width, mk.height); nc.clearRect(0, 0, nk.width, nk.height); nedv = 0; kesz = false; vegAnim = 0; lx = null; pctEl.textContent = '0'; hint = true; rajz(); indit();
     }
     function tolt(i, kesz2) {
       var w = box.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1250 ? 1800 : 1200, n = 0, e = new Image(), u = new Image(), mm = new Image(), kv = new Image();
@@ -384,11 +375,11 @@
   }
 })();
 
-/* Üveg fejléc-kapszula: a lebegő fejléc háttere valódi üvegként töri meg, ami alatta görög.
+/* Üveg sarokcímkék: a Hívás és Menü címke háttere valódi üvegként töri meg, ami alatta van.
    Chromiumban SVG elmozdítási térkép a backdrop-filterben (a széleken befelé hajlik a kép, mint egy üveglap pereme);
    máshol (Safari, Firefox) sima matt üveg a CSS-ből. Saját megoldás, a liquid-glass-js (MIT) ötlete alapján, kód nem átvéve. */
 (function () {
-  var cs = document.querySelectorAll('.fejlec');
+  var cs = document.querySelectorAll('.tag__t');
   var chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(function (b) { return /Chromium/.test(b.brand); }));
   if (!cs.length || !chromium || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
   var NS = 'http://www.w3.org/2000/svg';
@@ -398,7 +389,7 @@
   document.body.appendChild(svg);
   function terkep(w, h) {
     var dpr = 1, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
-    var g = c.getContext('2d'), d = g.createImageData(c.width, c.height), p = d.data, b = Math.min(20, h * .4);
+    var g = c.getContext('2d'), d = g.createImageData(c.width, c.height), p = d.data, b = Math.min(9, h * .34);
     for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
       var px = (x + .5) / dpr, py = (y + .5) / dpr, l = px, r = w - px, t = py, bo = h - py;
       var dx = l < r ? Math.max(0, 1 - l / b) : -Math.max(0, 1 - r / b);
@@ -412,7 +403,7 @@
     var id = 'uvegc' + n, f = document.createElementNS(NS, 'filter');
     f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '100%'); f.setAttribute('height', '100%');
     f.setAttribute('color-interpolation-filters', 'sRGB');
-    f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="58" xChannelSelector="R" yChannelSelector="G" result="t"/><feGaussianBlur in="t" stdDeviation="1.6" result="b"/><feColorMatrix in="b" type="saturate" values="1.7"/>';
+    f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G" result="t"/><feGaussianBlur in="t" stdDeviation="1.2" result="b"/><feColorMatrix in="b" type="saturate" values="1.5"/>';
     svg.appendChild(f);
     var im = f.firstChild, ww = 0, hh = 0;
     function frissit() {
