@@ -466,10 +466,12 @@ html[lang=de] .dia__cim{font-size:clamp(1.5rem,2.2vw,2.9rem)}
 .sarok{position:fixed;top:calc((var(--fejlec) - 44px)/2);right:var(--szel);z-index:70;display:flex;gap:4px}
 .tag{display:flex;align-items:center;height:44px;padding:0;border:0;background:none;color:#f2f4f3;text-decoration:none;cursor:pointer;font:500 .7rem/1 var(--betu-cimke);font-stretch:118%;letter-spacing:.09em;text-transform:uppercase}
 .tag__t{display:flex;align-items:center;gap:10px;height:30px;padding:0 11px;background:#2b2b2b;border-radius:2px;transition:background .5s var(--lassu),color .5s var(--lassu)}
+.tag__t{background:rgba(30,31,31,.7);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.22),inset 1px 0 0 rgba(255,255,255,.1),inset -1px 0 0 rgba(255,255,255,.1)}
+html.uveg-tores .tag__t{-webkit-backdrop-filter:var(--uveg,blur(10px));backdrop-filter:var(--uveg,blur(10px))}
 .tag__sz{letter-spacing:.05em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag__k{white-space:nowrap}
 @media (hover:hover){.tag--hivas:hover .tag__t{background:var(--piros)}.tag--menu:hover .tag__t{background:#000}}
-html.a-sotet .tag__t{background:#e4e7e5;color:#111}
+html.a-sotet .tag__t{background:rgba(236,239,237,.74);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.12),inset 1px 0 0 rgba(255,255,255,.4),inset -1px 0 0 rgba(255,255,255,.4)}
 @media (hover:hover){html.a-sotet .tag--menu:hover .tag__t{background:#fff}html.a-sotet .tag--hivas:hover .tag__t{background:var(--piros);color:#fff}}
 html.menu-nyitva .tag__t{background:#2b2b2b;color:#f2f4f3}
 .tag__cs{position:relative;display:block;overflow:hidden;height:1.25em;line-height:1.25em}

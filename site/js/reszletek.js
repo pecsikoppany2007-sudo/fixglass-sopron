@@ -343,3 +343,46 @@
     K.onLang(function () { felirat(false, aktiv); });
   }
 })();
+
+/* Üveg sarokcímkék: a Hívás és Menü címke háttere valódi üvegként töri meg, ami alatta van.
+   Chromiumban SVG elmozdítási térkép a backdrop-filterben (a széleken befelé hajlik a kép, mint egy üveglap pereme);
+   máshol (Safari, Firefox) sima matt üveg a CSS-ből. Saját megoldás, a liquid-glass-js (MIT) ötlete alapján, kód nem átvéve. */
+(function () {
+  var cs = document.querySelectorAll('.tag__t');
+  var chromium = !!(navigator.userAgentData && navigator.userAgentData.brands && navigator.userAgentData.brands.some(function (b) { return /Chromium/.test(b.brand); }));
+  if (!cs.length || !chromium || matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(svg);
+  function terkep(w, h) {
+    var dpr = 1, c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr;
+    var g = c.getContext('2d'), d = g.createImageData(c.width, c.height), p = d.data, b = Math.min(9, h * .34);
+    for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+      var px = (x + .5) / dpr, py = (y + .5) / dpr, l = px, r = w - px, t = py, bo = h - py;
+      var dx = l < r ? Math.max(0, 1 - l / b) : -Math.max(0, 1 - r / b);
+      var dy = t < bo ? Math.max(0, 1 - t / b) : -Math.max(0, 1 - bo / b);
+      dx = Math.sign(dx) * dx * dx; dy = Math.sign(dy) * dy * dy;
+      var i = (y * c.width + x) * 4; p[i] = 128 + dx * 127; p[i + 1] = 128 + dy * 127; p[i + 2] = 128; p[i + 3] = 255;
+    }
+    g.putImageData(d, 0, 0); return c.toDataURL();
+  }
+  cs.forEach(function (el, n) {
+    var id = 'uvegc' + n, f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', '100%'); f.setAttribute('height', '100%');
+    f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" scale="22" xChannelSelector="R" yChannelSelector="G" result="t"/><feGaussianBlur in="t" stdDeviation="1.2" result="b"/><feColorMatrix in="b" type="saturate" values="1.5"/>';
+    svg.appendChild(f);
+    var im = f.firstChild, ww = 0, hh = 0;
+    function frissit() {
+      var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+      if (!w || !h || (w === ww && h === hh)) return; ww = w; hh = h;
+      im.setAttribute('href', terkep(w, h)); im.setAttribute('width', w); im.setAttribute('height', h);
+      el.style.setProperty('--uveg', 'url(#' + id + ')');
+    }
+    frissit();
+    if (window.ResizeObserver) new ResizeObserver(frissit).observe(el);
+  });
+  document.documentElement.classList.add('uveg-tores');
+})();
