@@ -146,7 +146,7 @@ for page in SITE.glob('*.html'):
         page.write_text(s2)
 
 (SITE / 'site.webmanifest').write_text(json.dumps({
-    'name': nev, 'short_name': nev[:12], 'start_url': '/', 'display': 'browser',
+    'name': cfg.get('appnev', nev), 'short_name': cfg.get('appnev_rovid', cfg.get('appnev', nev)[:12]), 'start_url': '/', 'display': 'browser',
     'background_color': cfg.get('szin', '#12110f'), 'theme_color': cfg.get('szin', '#12110f'),
     'icons': [{'src': '/apple-touch-icon.png', 'sizes': '180x180', 'type': 'image/png'}, {'src': '/favicon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}],
 }, ensure_ascii=False, indent=1) + '\n')

@@ -2,6 +2,8 @@
   "_megjegyzes": "Minden új oldalnál ezt töltsd ki, aztán: python3 eszkozok/beallit.py. Üres mező = a jogi oldalon narancs [kitöltendő] jelölés, és az élesítő szkript megáll.",
   "nev": "FixGlass Hungary Kft.",
   "rovid": "fixglass",
+  "appnev": "Fix Glass Sopron",
+  "appnev_rovid": "Fix Glass",
   "cim": "9400 Sopron, Vitnyédi utca 39/A",
   "schema_tipus": "AutoRepair",
   "_schema_megjegyzes": "Google-nek: CafeOrCoffeeShop, Restaurant, BarOrPub, Winery, Bakery, LocalBusiness, HealthClub, Store...",

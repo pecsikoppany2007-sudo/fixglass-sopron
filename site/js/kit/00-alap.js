@@ -40,8 +40,17 @@
   /* csak valódi méretváltásnál mérünk újra (a telefon címsora is küld resize-t) */
   var subs = [], lw = innerWidth, lh = innerHeight;
   K.onResize = function (f) { subs.push(f); };
+  /* elemek helye a dokumentumban, gyorsítótárból: görgetéskor nincs layout-olvasás; bármi méretváltozásra (képek, nyelv, ablak) újramérünk */
+  var pver = 0;
+  K.poz = function (el) {
+    var p = el._poz;
+    if (!p || p.v !== pver) { var r = el.getBoundingClientRect(); p = el._poz = { v: pver, t: r.top + scrollY, h: r.height }; }
+    return p;
+  };
+  K.pozUj = function () { pver++; };
+  if ('ResizeObserver' in window) new ResizeObserver(function () { pver++; }).observe(document.body);
   addEventListener('resize', function () {
     if (innerWidth === lw && Math.abs(innerHeight - lh) <= 160) return;
-    lw = innerWidth; lh = innerHeight; subs.forEach(function (f) { f(); });
+    lw = innerWidth; lh = innerHeight; pver++; subs.forEach(function (f) { f(); });
   });
 })();
