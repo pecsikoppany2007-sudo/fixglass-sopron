@@ -9,7 +9,7 @@
 <script>(function(h){h.classList.add('js','a-hero');try{if(!sessionStorage.getItem('fixglass-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('ny-be','intro-on');sessionStorage.setItem('fixglass-intro','1')}}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="fonts/mona-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/hubot-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
 <a class="skip" href="#tartalom" data-i18n="skip">Ugrás a tartalomra</a>
@@ -18,17 +18,14 @@
 
 <header class="fejlec">
   <a class="fejlec__logo" href="#top" aria-label="Fix Glass, vissza a tetejére">{{SZO}}</a>
-  <p class="fejlec__cim cimke">Sopron, Vitnyédi utca 39/A</p>
   <p class="fejlec__most cimke" data-most></p>
-  <div class="fejlec__jobb">
-    <div class="fejlec__nyelv" role="group" aria-label="Nyelv / Sprache / Language"><button type="button" data-lang="hu" lang="hu" aria-pressed="true">HU</button><button type="button" data-lang="de" lang="de" aria-pressed="false">DE</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div>
+  <div class="fejlec__nyelv" role="group" aria-label="Nyelv / Sprache / Language"><button type="button" data-lang="hu" lang="hu" aria-pressed="true">HU</button><button type="button" data-lang="de" lang="de" aria-pressed="false">DE</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div>
+  <div class="sarok">
+  <a class="tag tag--hivas" href="tel:+36204446622"><span class="tag__t"><span class="tag__k" data-gorog data-i18n="hivas">Hívás</span><span class="tag__sz">+36 20 444 6622</span></span></a>
+  <button class="tag tag--menu" type="button" data-menu-gomb aria-expanded="false" aria-controls="menu"><span class="tag__t"><span class="tag__cs"><span class="tag__m" data-gorog data-i18n="menu">Menü</span><span class="tag__b" data-gorog data-i18n="bezar" aria-hidden="true">Bezár</span></span><span class="tag__x" aria-hidden="true"><i></i><i></i></span></span></button>
   </div>
 </header>
 
-<div class="sarok">
-  <a class="tag tag--hivas" href="tel:+36204446622"><span class="tag__t"><span class="tag__k" data-gorog data-i18n="hivas">Hívás</span><span class="tag__sz">+36 20 444 6622</span></span></a>
-  <button class="tag tag--menu" type="button" data-menu-gomb aria-expanded="false" aria-controls="menu"><span class="tag__t"><span class="tag__cs"><span class="tag__m" data-gorog data-i18n="menu">Menü</span><span class="tag__b" data-gorog data-i18n="bezar" aria-hidden="true">Bezár</span></span><span class="tag__x" aria-hidden="true"><i></i><i></i></span></span></button>
-</div>
 <div class="kcimke" aria-hidden="true"><span data-kcimke></span></div>
 
 <div class="menu" id="menu" data-menu>
@@ -70,7 +67,7 @@
     <div class="hero__kep">{{PIC muhely | (max-aspect-ratio: 3/2) 150vh, 100vw | A Fix Glass műhelye Sopronban, a Vitnyédi utcában, előtte a céges kisbusz | hero}}</div>
     <div class="nyito" aria-hidden="true"><div class="nyito__keret" data-kepek="img/laci-szelvedo-640.webp,img/auto-tt-640.webp,img/polirozo-640.webp,img/utana-51-640.webp,img/laci-javit-640.webp,img/auto-mustang-640.webp,img/keszlet-640.webp,img/laci-muhely-640.webp"><canvas class="nyito__v"></canvas></div></div>
     <div class="hero__also">
-      <div class="hero__jel">
+      <div class="hero__lap">
         <h1 class="hero__h1"><span class="hero__marka">Fix Glass</span> <span class="hero__mit" data-i18n="h1">Szélvédőjavítás Sopronban</span></h1>
         <p class="hero__hol">Vitnyédi u. 39/A</p>
       </div>
